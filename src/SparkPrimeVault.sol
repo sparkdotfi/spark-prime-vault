@@ -87,6 +87,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
     uint256 public constant override MAX_REDEEM_FEE = 0.01e18;  // 1% [wad]
 
+    bytes32 public constant override COMPLIANCE_ROLE        = keccak256("COMPLIANCE_ROLE");
     bytes32 public constant override LOSS_MANAGER_ROLE      = keccak256("LOSS_MANAGER_ROLE");
     bytes32 public constant override OPERATOR_ROLE          = keccak256("OPERATOR_ROLE");
     bytes32 public constant override PAUSER_ROLE            = keccak256("PAUSER_ROLE");
@@ -151,8 +152,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     mapping (address account => mapping (address spender => uint256 amount))
         public override allowance;
 
-    // TODO: Decide if the shares of frozen accounts should accrue yield.
-    mapping (address account => bool isFrozen) public override frozen;
+    // TODO: Decide if the shares of frozen users should accrue yield.
+    mapping (address user => UserStatus status) public override userStatus;
 
     modifier whenNotPaused() {
         _revertIfPaused();
@@ -296,10 +297,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         emit VSRSet(msg.sender, vsr = vsr_);
     }
 
-    function setFrozen(address account_, bool frozen_) external override onlyRole(OPERATOR_ROLE) {
-        emit FrozenSet(msg.sender, account_, frozen[account_] = frozen_);
-    }
-
     function processPendingDeposits(uint256 maxSavingsShares_, uint256 maxRequests_)
         external
         override
@@ -339,6 +336,18 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     }
 
     /**********************************************************************************************/
+    /*** Compliance external functions                                                          ***/
+    /**********************************************************************************************/
+
+    function setUserRegistered(address user_) external override onlyRole(COMPLIANCE_ROLE) {
+        _setUserStatus(user_, UserStatus.WHITELISTED);
+    }
+
+    function freezeUser(address user_) external override onlyRole(COMPLIANCE_ROLE) {
+        _setUserStatus(user_, UserStatus.BLACKLISTED);
+    }
+
+    /**********************************************************************************************/
     /*** Pauser external functions                                                              ***/
     /**********************************************************************************************/
 
@@ -360,17 +369,15 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /*** Request functions                                                                      ***/
     /**********************************************************************************************/
 
-    function requestDeposit(uint256 assets_, address recipient_, uint16 referral_)
+    function requestDeposit(uint256 assets_, uint16 referral_)
         external
         override
         whenNotPaused
         returns (uint256 requestId_)
     {
-        require(recipient_ != address(0),    ZeroRecipient());
-        require(recipient_ != address(this), VaultIsRecipient());
-        require(assets_ >= minDeposit,       BelowMinDeposit());
+        require(assets_ >= minDeposit, BelowMinDeposit());
 
-        _revertIfFrozen(msg.sender, recipient_);
+        _revertIfNotWhitelisted(msg.sender);
 
         drip();
 
@@ -379,15 +386,15 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         uint256 savingsShares_ = IERC4626Like(savings).deposit(assets_, address(this));
 
         _depositRequests.push(
-            Request(msg.sender, recipient_, uint64(block.timestamp), savingsShares_)
+            Request(msg.sender, uint64(block.timestamp), savingsShares_)
         );
 
         requestId_ = _depositRequests.length - 1;
 
         pendingDepositSavingsShares += savingsShares_;
 
-        emit Referral(referral_, requestId_, msg.sender, recipient_, assets_);
-        emit DepositRequest(requestId_, msg.sender, recipient_, assets_, savingsShares_);
+        emit Referral(referral_, requestId_, msg.sender, assets_);
+        emit DepositRequest(requestId_, msg.sender, assets_, savingsShares_);
 
         // If `pendingDepositSavingsShares == savingsShares_` then the only deposit requests that
         // can exist ahead of `requestId_` are empty/cancelled.
@@ -397,31 +404,30 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         }
     }
 
-    function requestDepositCancellation(
-        uint256 requestId_,
-        address recipient_,
-        uint256 savingsShares_
-    )
+    function requestDepositCancellation(uint256 requestId_, uint256 savingsShares_)
         external
         override
         returns (uint256 newRequestId_)
     {
-        require(recipient_ != address(0),             ZeroRecipient());
-        require(recipient_ != address(this),          VaultIsRecipient());
         require(requestId_ < _depositRequests.length, InvalidRequestId());
 
         Request memory depositRequest_ = _depositRequests[requestId_];
 
-        require(depositRequest_.shares != 0,              NoRequest());
-        require(
-            msg.sender == depositRequest_.owner || _canReject(depositRequest_, recipient_),
-            NotRequestOwner()
-        );
+        require(depositRequest_.shares != 0, NoRequest());
+
+        // The owner cancels its own request while whitelisted, and a compliance account cancels on
+        // behalf of a frozen owner.
+        if (_isFrozen(depositRequest_.owner)) {
+            _checkRole(COMPLIANCE_ROLE);
+        } else {
+            require(msg.sender == depositRequest_.owner, NotRequestOwner());
+            _revertIfNotWhitelisted(msg.sender);
+        }
         require(savingsShares_ >= minDepositCancellation, BelowMinDepositCancellation());
         require(savingsShares_ <= depositRequest_.shares, SavingsSharesTooHigh());
 
         _depositCancellationRequests.push(
-            Request(depositRequest_.owner, recipient_, uint64(block.timestamp), savingsShares_)
+            Request(depositRequest_.owner, uint64(block.timestamp), savingsShares_)
         );
 
         newRequestId_ = _depositCancellationRequests.length - 1;
@@ -435,20 +441,18 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             _depositRequests[requestId_].shares = depositRequest_.shares - savingsShares_;
         }
 
-        emit DepositCancellationRequest(requestId_, newRequestId_, recipient_, savingsShares_);
+        emit DepositCancellationRequest(requestId_, newRequestId_, savingsShares_);
     }
 
-    function requestRedeem(uint256 shares_, address recipient_)
+    function requestRedeem(uint256 shares_)
         external
         override
         whenNotPaused
         returns (uint256 requestId_)
     {
-        require(recipient_ != address(0),    ZeroRecipient());
-        require(recipient_ != address(this), VaultIsRecipient());
-        require(shares_ >= minRedeem,        BelowMinRedeem());
+        require(shares_ >= minRedeem, BelowMinRedeem());
 
-        _revertIfFrozen(msg.sender, recipient_);
+        _revertIfNotWhitelisted(msg.sender);
 
         drip();
 
@@ -462,83 +466,34 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         uint256 queuedShares_ = shares_ - fee_;
 
         _redeemRequests.push(
-            Request(msg.sender, recipient_, uint64(block.timestamp), queuedShares_)
+            Request(msg.sender, uint64(block.timestamp), queuedShares_)
         );
 
         requestId_ = _redeemRequests.length - 1;
 
         pendingRedeemShares += queuedShares_;
 
-        emit RedeemRequest(requestId_, msg.sender, recipient_, shares_, fee_);
-    }
-
-    /**********************************************************************************************/
-    /*** Request update functions                                                               ***/
-    /**********************************************************************************************/
-
-    function updateDepositRecipient(uint256 requestId_, address recipient_) external override {
-        require(recipient_ != address(0),             ZeroRecipient());
-        require(recipient_ != address(this),          VaultIsRecipient());
-        require(requestId_ < _depositRequests.length, InvalidRequestId());
-
-        Request storage request_ = _depositRequests[requestId_];
-
-        require(request_.shares != 0,         NoRequest());
-        require(msg.sender == request_.owner, NotRequestOwner());
-
-        emit DepositRecipientUpdated(requestId_, request_.recipient = recipient_);
-    }
-
-    function updateDepositCancellationRecipient(uint256 requestId_, address recipient_)
-        external
-        override
-    {
-        require(recipient_ != address(0),                         ZeroRecipient());
-        require(recipient_ != address(this),                      VaultIsRecipient());
-        require(requestId_ < _depositCancellationRequests.length, InvalidRequestId());
-
-        Request storage request_ = _depositCancellationRequests[requestId_];
-
-        require(request_.shares != 0,         NoRequest());
-        require(msg.sender == request_.owner, NotRequestOwner());
-
-        emit DepositCancellationRecipientUpdated(
-            requestId_,
-            request_.recipient = recipient_
-        );
-    }
-
-    function updateRedeemRecipient(uint256 requestId_, address recipient_) external override {
-        require(recipient_ != address(0),            ZeroRecipient());
-        require(recipient_ != address(this),         VaultIsRecipient());
-        require(requestId_ < _redeemRequests.length, InvalidRequestId());
-
-        Request storage request_ = _redeemRequests[requestId_];
-
-        require(request_.shares != 0,         NoRequest());
-        require(msg.sender == request_.owner, NotRequestOwner());
-
-        emit RedeemRecipientUpdated(requestId_, request_.recipient = recipient_);
+        emit RedeemRequest(requestId_, msg.sender, shares_, fee_);
     }
 
     /**********************************************************************************************/
     /*** Claim functions                                                                        ***/
     /**********************************************************************************************/
 
-    function claim(address recipient_) external override returns (uint256 assets_) {
-        assets_ = claimableAssetsOf[recipient_];
+    function claim(address account_) external override returns (uint256 assets_) {
+        assets_ = claimableAssetsOf[account_];
 
         require(assets_ != 0, NothingToClaim());
 
-        require(!frozen[recipient_], Frozen());
+        _revertIfFrozen(account_);
 
-        claimableAssetsOf[recipient_] = 0;
+        claimableAssetsOf[account_] = 0;
 
         totalClaimable -= assets_;
 
-        emit Claim(recipient_, assets_);
+        emit Claim(account_, assets_);
 
-        SafeERC20.safeTransfer(IERC20OZ(asset), recipient_, assets_);
+        SafeERC20.safeTransfer(IERC20OZ(asset), account_, assets_);
     }
 
     /**********************************************************************************************/
@@ -567,6 +522,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         returns (bool)
     {
         require(to_ != address(0) && to_ != address(this), "SparkPrimeVault/invalid-address");
+
+        _revertIfFrozen(msg.sender);
 
         _transfer(from_, to_, amount_);
 
@@ -673,7 +630,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         external
         view
         override
-        returns (address owner_, address recipient_, uint64 timestamp_, uint256 shares_)
+        returns (address owner_, uint64 timestamp_, uint256 shares_)
     {
         require(
             requestId_ >= processedDepositCount && requestId_ < _depositRequests.length,
@@ -682,7 +639,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         Request storage request_ = _depositRequests[requestId_];
 
-        return (request_.owner, request_.recipient, request_.timestamp, request_.shares);
+        return (request_.owner, request_.timestamp, request_.shares);
     }
 
     function pendingDepositRequests()
@@ -725,7 +682,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         external
         view
         override
-        returns (address owner_, address recipient_, uint64 timestamp_, uint256 shares_)
+        returns (address owner_, uint64 timestamp_, uint256 shares_)
     {
         require(
             requestId_ >= processedDepositCancellationCount &&
@@ -735,7 +692,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         Request storage request_ = _depositCancellationRequests[requestId_];
 
-        return (request_.owner, request_.recipient, request_.timestamp, request_.shares);
+        return (request_.owner, request_.timestamp, request_.shares);
     }
 
     function pendingDepositCancellationRequests()
@@ -778,7 +735,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         external
         view
         override
-        returns (address owner_, address recipient_, uint64 timestamp_, uint256 shares_)
+        returns (address owner_, uint64 timestamp_, uint256 shares_)
     {
         require(
             requestId_ >= processedRedeemCount && requestId_ < _redeemRequests.length,
@@ -787,7 +744,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         Request storage request_ = _redeemRequests[requestId_];
 
-        return (request_.owner, request_.recipient, request_.timestamp, request_.shares);
+        return (request_.owner, request_.timestamp, request_.shares);
     }
 
     function pendingRedeemRequests()
@@ -921,10 +878,10 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
             if (request_.shares == 0) continue;  // Cancelled
 
-            // A request with a frozen owner or recipient is never filled, it blocks the queue
-            // until it is cancelled, which the operator can do on behalf of its owner.
+            // A request with a frozen owner is never filled, it blocks the queue until it is
+            // cancelled, which a compliance account can do on behalf of its owner.
             // TODO: Earmark the savings shares of such requests so that they cannot be taken.
-            if (frozen[request_.owner] || frozen[request_.recipient]) break;
+            if (_isFrozen(request_.owner)) break;
 
             // Allow processing cancelled deposits while `remaining_ == 0`.
             if (remaining_ == 0) break;
@@ -939,9 +896,9 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             request_.shares             -= savingsShares_;
             remaining_                  -= savingsShares_;
 
-            _mint(request_.recipient, shares_);
+            _mint(request_.owner, shares_);
 
-            emit Deposit(i_, request_.owner, request_.recipient, savingsShares_, assets_, shares_);
+            emit Deposit(i_, request_.owner, savingsShares_, assets_, shares_);
 
             if (request_.shares != 0) break;  // Partial fill, entry stays at the head
 
@@ -973,15 +930,9 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             request_.shares                      -= savingsShares_;
             remaining_                           -= savingsShares_;
 
-            uint256 assets_ = _redeemSavings(savingsShares_, _payee(request_));
+            uint256 assets_ = _redeemSavings(savingsShares_, request_.owner);
 
-            emit DepositCancellation(
-                i_,
-                request_.owner,
-                request_.recipient,
-                savingsShares_,
-                assets_
-            );
+            emit DepositCancellation(i_, request_.owner, savingsShares_, assets_);
 
             if (request_.shares != 0) break;  // Partial fill, entry stays at the head
 
@@ -1018,9 +969,9 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             uint256 savingsShares_ =
                 IERC4626Like(savings).convertToShares(convertToAssets(shares_));
 
-            uint256 assets_ = _redeemSavings(savingsShares_, _payee(request_));
+            uint256 assets_ = _redeemSavings(savingsShares_, request_.owner);
 
-            emit Redeem(i_, request_.owner, request_.recipient, shares_, savingsShares_, assets_);
+            emit Redeem(i_, request_.owner, shares_, savingsShares_, assets_);
 
             if (request_.shares != 0) break;  // Partial fill, entry stays at the head
 
@@ -1030,43 +981,27 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         processedRedeemCount = i_;
     }
 
-    // Returns whether the caller is an operator rejecting a deposit request with a frozen owner or
-    // recipient, by cancelling it on behalf of its owner without changing its recipient.
-    function _canReject(Request memory request_, address recipient_) internal view returns (bool) {
-        return
-            hasRole(OPERATOR_ROLE, msg.sender) &&
-            (frozen[request_.owner] || frozen[request_.recipient]) &&
-            recipient_ == request_.recipient;
-    }
-
-    // Returns the account that receives the proceeds of a request, which is its recipient unless
-    // its owner is frozen, in which case the proceeds are held as claimable assets of the owner.
-    // TODO: Decide if the proceeds of a request with a frozen recipient should be held for its
-    //       owner or its recipient.
-    function _payee(Request storage request_) internal view returns (address) {
-        return frozen[request_.owner] ? request_.owner : request_.recipient;
-    }
-
-    function _redeemSavings(uint256 savingsShares_, address recipient_)
+    function _redeemSavings(uint256 savingsShares_, address owner_)
         internal
         returns (uint256 assets_)
     {
-        // The assets of a frozen recipient are never sent, they are held as claimable assets.
-        if (!frozen[recipient_]) {
-            try IERC4626Like(savings).redeem(savingsShares_, recipient_, address(this))
+        // The assets of a frozen owner are never sent, they are held as claimable assets until it is
+        // unfrozen.
+        if (!_isFrozen(owner_)) {
+            try IERC4626Like(savings).redeem(savingsShares_, owner_, address(this))
                 returns (uint256 assetsRedeemed_)
             {
                 return assetsRedeemed_;
             } catch {}
         }
 
-        // Any recipient-specific reversion of the savingsVault or underlying
+        // Any owner-specific reversion of the savingsVault or underlying
         // asset transfer that occurs as a result of a user-request is added
         // to claimable funds to be handled asynchronously.
 
         assets_ = IERC4626Like(savings).redeem(savingsShares_, address(this), address(this));
 
-        _incrementClaimableAssets(recipient_, assets_);
+        _incrementClaimableAssets(owner_, assets_);
     }
 
     /**********************************************************************************************/
@@ -1088,7 +1023,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     }
 
     function _transfer(address from_, address to_, uint256 amount_) internal {
-        _revertIfFrozen(from_, to_);
+        _revertIfFrozen(from_);
+        _revertIfFrozen(to_);
 
         uint256 balance_ = balanceOf[from_];
 
@@ -1155,11 +1091,11 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /*** Claimable assets internal helper functions                                             ***/
     /**********************************************************************************************/
 
-    function _incrementClaimableAssets(address recipient_, uint256 assets_) internal {
-        claimableAssetsOf[recipient_] += assets_;
+    function _incrementClaimableAssets(address account_, uint256 assets_) internal {
+        claimableAssetsOf[account_] += assets_;
         totalClaimable                += assets_;
 
-        emit ClaimableAssetsIncreased(recipient_, assets_);
+        emit ClaimableAssetsIncreased(account_, assets_);
     }
 
     /**********************************************************************************************/
@@ -1177,8 +1113,20 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         return x_ < y_ ? x_ : y_;
     }
 
-    function _revertIfFrozen(address account1_, address account2_) internal view {
-        require(!frozen[account1_] && !frozen[account2_], Frozen());
+    function _isFrozen(address user_) internal view returns (bool) {
+        return userStatus[user_] == UserStatus.BLACKLISTED;
+    }
+
+    function _revertIfFrozen(address user_) internal view {
+        require(!_isFrozen(user_), Frozen());
+    }
+
+    function _revertIfNotWhitelisted(address user_) internal view {
+        require(userStatus[user_] == UserStatus.WHITELISTED, NotWhitelisted());
+    }
+
+    function _setUserStatus(address user_, UserStatus status_) internal {
+        emit UserStatusSet(msg.sender, user_, userStatus[user_] = status_);
     }
 
     function _revertIfPaused() internal view {

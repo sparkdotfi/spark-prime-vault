@@ -7,14 +7,13 @@ import { ISparkPrimeVault } from "../src/ISparkPrimeVault.sol";
 
 contract RequestDepositCancellationTests is TestBase {
 
-    address internal user      = makeAddr("user");
-    address internal recipient = makeAddr("recipient");
+    address internal user  = makeAddr("user");
+    address internal user2 = makeAddr("user2");
 
     uint256 internal depositRequestId;
     uint256 internal requestShares;
 
     AccountBalances internal userBalances;
-    AccountBalances internal recipientBalances;
     AccountBalances internal vaultBalances;
 
     function setUp() public override {
@@ -22,14 +21,14 @@ contract RequestDepositCancellationTests is TestBase {
 
         skip(365 days);
 
-        vm.label(address(user),      "user");
-        vm.label(address(recipient), "recipient");
+        vm.label(address(user),  "user");
+        vm.label(address(user2), "user2");
 
         _setCapacity(0);
 
         depositRequestId = _requestDeposit(user, 1_000_000e6);  // Deposit Request 0 (Queued)
 
-        ( , , , requestShares ) = spPrime.getPendingDepositRequest(depositRequestId);
+        ( , , requestShares ) = spPrime.getPendingDepositRequest(depositRequestId);
 
         vaultState.rho                    = vm.getBlockTimestamp();
         vaultState.chi                    = 1.049999999999999999961070145e27;
@@ -49,14 +48,6 @@ contract RequestDepositCancellationTests is TestBase {
             claimableAssetsOf : 0
         });
 
-        recipientBalances = AccountBalances({
-            account           : recipient,
-            assets            : 0,
-            shareValue        : 0,
-            savingsShareValue : 0,
-            claimableAssetsOf : 0
-        });
-
         vaultBalances = AccountBalances({
             account           : address(spPrime),
             assets            : 0,
@@ -66,34 +57,21 @@ contract RequestDepositCancellationTests is TestBase {
         });
 
         _assertVaultState();
-        _assertDepositRequest(depositRequestId, user, user, 1_000_000e6 - 1);
+        _assertDepositRequest(depositRequestId, user, 1_000_000e6 - 1);
 
         _assertAccountBalances(userBalances);
-        _assertAccountBalances(recipientBalances);
         _assertAccountBalances(vaultBalances);
     }
 
     // Failure tests
 
-    function test_requestDepositCancellation_zeroRecipient() external {
-        vm.expectRevert(ISparkPrimeVault.ZeroRecipient.selector);
-        vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, address(0), requestShares);
-    }
-
-    function test_requestDepositCancellation_vaultIsRecipient() external {
-        vm.expectRevert(ISparkPrimeVault.VaultIsRecipient.selector);
-        vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, address(spPrime), requestShares);
-    }
-
     function test_requestDepositCancellation_invalidRequestIdBoundary() external {
         vm.expectRevert(ISparkPrimeVault.InvalidRequestId.selector);
         vm.prank(user);
-        spPrime.requestDepositCancellation(1, recipient, requestShares);
+        spPrime.requestDepositCancellation(1, requestShares);
 
         vm.prank(user);
-        spPrime.requestDepositCancellation(0, recipient, requestShares);
+        spPrime.requestDepositCancellation(0, requestShares);
     }
 
     function test_requestDepositCancellation_noRequest() external {
@@ -103,39 +81,42 @@ contract RequestDepositCancellationTests is TestBase {
 
         vm.expectRevert(ISparkPrimeVault.NoRequest.selector);
         vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, user, requestShares);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares);
     }
 
     function test_requestDepositCancellation_notRequestOwner() external {
-        uint256 requestId2 = _requestDeposit(user, recipient, 1_000_000e6);
+        _register(user2);
 
-        ( , , , uint256 requestShares2 ) = spPrime.getPendingDepositRequest(requestId2);
-
-        // The deposit recipient cannot cancel, only the owner can.
+        // Another whitelisted user cannot cancel, only the owner can.
         vm.expectRevert(ISparkPrimeVault.NotRequestOwner.selector);
-        vm.prank(recipient);
-        spPrime.requestDepositCancellation(requestId2, recipient, requestShares2);
+        vm.prank(user2);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares);
+
+        // An account with `COMPLIANCE_ROLE` cannot cancel on behalf of an owner that is not frozen.
+        vm.expectRevert(ISparkPrimeVault.NotRequestOwner.selector);
+        vm.prank(compliance);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares);
 
         vm.prank(user);
-        spPrime.requestDepositCancellation(requestId2, recipient, requestShares2);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares);
     }
 
     function test_requestDepositCancellation_belowMinDepositCancellationBoundary() external {
         vm.expectRevert(ISparkPrimeVault.BelowMinDepositCancellation.selector);
         vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, user, MINIMUM_DEPOSIT_CANCELLATION - 1);
+        spPrime.requestDepositCancellation(depositRequestId, MINIMUM_DEPOSIT_CANCELLATION - 1);
 
         vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, user, MINIMUM_DEPOSIT_CANCELLATION);
+        spPrime.requestDepositCancellation(depositRequestId, MINIMUM_DEPOSIT_CANCELLATION);
     }
 
     function test_requestDepositCancellation_savingsSharesTooHighBoundary() external {
         vm.expectRevert(ISparkPrimeVault.SavingsSharesTooHigh.selector);
         vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, user, requestShares + 1);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares + 1);
 
         vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, user, requestShares);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares);
     }
 
     // Success tests
@@ -144,15 +125,15 @@ contract RequestDepositCancellationTests is TestBase {
         _pause();
 
         vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, recipient, requestShares);
+        spPrime.requestDepositCancellation(depositRequestId, requestShares);
     }
 
     function test_requestDepositCancellation_full() external {
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, recipient, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, requestShares);
 
         vm.prank(user);
-        uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, recipient, requestShares);
+        uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
 
         assertEq(cancelRequestId, 0);
 
@@ -167,12 +148,11 @@ contract RequestDepositCancellationTests is TestBase {
         vaultState.depositCancellationRequests.processedCount    = 0;
 
         _assertVaultState();
-        _assertDepositCancellationRequest(cancelRequestId, user, recipient, 1_000_000e6 - 1);
+        _assertDepositCancellationRequest(cancelRequestId, user, 1_000_000e6 - 1);
 
         // No funds move until the cancellation is processed.
 
         _assertAccountBalances(userBalances);
-        _assertAccountBalances(recipientBalances);
         _assertAccountBalances(vaultBalances);
     }
 
@@ -180,10 +160,10 @@ contract RequestDepositCancellationTests is TestBase {
         uint256 cancelShares = spUSDC.convertToShares(400_000e6);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, recipient, cancelShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, cancelShares);
 
         vm.prank(user);
-        uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, recipient, cancelShares);
+        uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, cancelShares);
 
         assertEq(cancelRequestId, 0);
 
@@ -196,13 +176,12 @@ contract RequestDepositCancellationTests is TestBase {
         vaultState.depositCancellationRequests.processedCount    = 0;
 
         _assertVaultState();
-        _assertDepositRequest(depositRequestId, user, user, 600_000e6 - 1);
-        _assertDepositCancellationRequest(cancelRequestId, user, recipient, 400_000e6 - 1);
+        _assertDepositRequest(depositRequestId, user, 600_000e6 - 1);
+        _assertDepositCancellationRequest(cancelRequestId, user, 400_000e6 - 1);
 
         // No funds move until the cancellation is processed.
 
         _assertAccountBalances(userBalances);
-        _assertAccountBalances(recipientBalances);
         _assertAccountBalances(vaultBalances);
     }
 

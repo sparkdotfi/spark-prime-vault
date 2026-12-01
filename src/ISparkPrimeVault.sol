@@ -16,18 +16,35 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Represents a request in one of the vault's queues.
-     * @param  owner     The address that created the request and can update its recipient or, for
-     *                   deposit requests, cancel it.
-     * @param  recipient The address that receives the proceeds when the request is filled.
+     * @param  owner     The address that created the request, which receives its proceeds when it
+     *                   is filled and, for deposit requests, can cancel it.
      * @param  timestamp The timestamp of the request [unix epoch time].
      * @param  shares    The unfilled shares of the request, savings shares for deposit and deposit
      *                   cancellation requests, vault shares for redeem requests.
      */
     struct Request {
         address owner;
-        address recipient;
         uint64  timestamp;
         uint256 shares;
+    }
+
+    /**********************************************************************************************/
+    /*** Enums                                                                                  ***/
+    /**********************************************************************************************/
+
+    /**
+     * @notice The compliance status of a user.
+     * @dev    NONE:        The default. The user can hold, send and receive shares, but cannot make
+     *                      any request.
+     *         WHITELISTED: The user has been screened off-chain and registered with
+     *                      `setUserRegistered()`. The user can request deposits, deposit
+     *                      cancellations and redeems.
+     *         BLACKLISTED: The user has been frozen with `freezeUser()`. See `freezeUser()`.
+     */
+    enum UserStatus {
+        NONE,
+        WHITELISTED,
+        BLACKLISTED
     }
 
     /**********************************************************************************************/
@@ -42,34 +59,31 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     event CapacitySet(address indexed caller, uint256 capacity);
 
     /**
-     * @notice Emitted when claimable assets are transferred to their recipient.
-     * @param  recipient The address receiving the assets
-     * @param  assets    The amount of assets transferred [asset units]
+     * @notice Emitted when claimable assets are transferred to their account.
+     * @param  account The address receiving the assets
+     * @param  assets  The amount of assets transferred [asset units]
      */
-    event Claim(address indexed recipient, uint256 assets);
+    event Claim(address indexed account, uint256 assets);
 
     /**
-     * @notice Emitted when assets that could not be sent to a recipient are credited to them as
+     * @notice Emitted when assets that could not be sent to an account are credited to it as
      *         claimable assets.
-     * @param  recipient The address credited with the claimable assets
-     * @param  increase  The amount of claimable assets credited [asset units]
+     * @param  account  The address credited with the claimable assets
+     * @param  increase The amount of claimable assets credited [asset units]
      */
-    event ClaimableAssetsIncreased(address indexed recipient, uint256 increase);
+    event ClaimableAssetsIncreased(address indexed account, uint256 increase);
 
     /**
      * @notice Emitted when a deposit request is filled, fully or partially.
      * @param  requestId             The ID of the deposit request
-     * @param  owner                 The owner of the deposit request
-     * @param  recipient             The address receiving the minted shares
+     * @param  owner                 The owner of the deposit request, receiving the minted shares
      * @param  savingsSharesConsumed The amount of savings shares filled [savings share units]
      * @param  assetsConverted       The asset value of the filled savings shares [asset units]
-     * @param  sharesMinted          The amount of vault shares minted to the recipient
-     *                               [share units]
+     * @param  sharesMinted          The amount of vault shares minted to the owner [share units]
      */
     event Deposit(
         uint256 indexed requestId,
         address indexed owner,
-        address indexed recipient,
         uint256         savingsSharesConsumed,
         uint256         assetsConverted,
         uint256         sharesMinted
@@ -78,54 +92,37 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Emitted when a deposit cancellation request is filled, fully or partially.
      * @param  requestId           The ID of the deposit cancellation request
-     * @param  owner               The owner of the deposit cancellation request
-     * @param  recipient           The address receiving the assets
+     * @param  owner               The owner of the deposit cancellation request, receiving the
+     *                             assets
      * @param  savingsSharesBurned The amount of savings shares redeemed [savings share units]
-     * @param  assetsReceived      The amount of assets sent to, or made claimable by, the
-     *                             recipient [asset units]
+     * @param  assetsReceived      The amount of assets sent to, or made claimable by, the owner
+     *                             [asset units]
      */
     event DepositCancellation(
         uint256 indexed requestId,
         address indexed owner,
-        address indexed recipient,
         uint256         savingsSharesBurned,
         uint256         assetsReceived
     );
-
-    /**
-     * @notice Emitted when the recipient of a deposit cancellation request is updated.
-     * @param  requestId The ID of the deposit cancellation request
-     * @param  recipient The new recipient of the request
-     */
-    event DepositCancellationRecipientUpdated(uint256 indexed requestId, address indexed recipient);
 
     /**
      * @notice Emitted when savings shares of a deposit request are cancelled, fully or partially,
      *         and moved to the deposit cancellation queue.
      * @param  depositRequestId The ID of the deposit request
      * @param  cancelRequestId  The ID of the new deposit cancellation request
-     * @param  recipient        The address to receive the assets when the cancellation is filled
      * @param  sharesCancelled  The amount of savings shares cancelled [savings share units]
      */
     event DepositCancellationRequest(
         uint256 indexed depositRequestId,
         uint256 indexed cancelRequestId,
-        address indexed recipient,
         uint256         sharesCancelled
     );
 
     /**
-     * @notice Emitted when the recipient of a deposit request is updated.
-     * @param  requestId The ID of the deposit request
-     * @param  recipient The new recipient of the request
-     */
-    event DepositRecipientUpdated(uint256 indexed requestId, address indexed recipient);
-
-    /**
      * @notice Emitted when a deposit is requested.
      * @param  requestId           The ID of the deposit request
-     * @param  owner               The address that created the request
-     * @param  recipient           The address to receive the shares when the request is filled
+     * @param  owner               The address that created the request, to receive the shares
+     *                             when it is filled
      * @param  assetsDeposited     The amount of assets deposited [asset units]
      * @param  savingsSharesMinted The amount of savings shares received for the assets
      *                             [savings share units]
@@ -133,7 +130,6 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     event DepositRequest(
         uint256 indexed requestId,
         address indexed owner,
-        address indexed recipient,
         uint256         assetsDeposited,
         uint256         savingsSharesMinted
     );
@@ -144,14 +140,6 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @param  diff The difference in total assets due to the rate accumulation [asset units]
      */
     event Drip(uint192 chi, uint256 diff);
-
-    /**
-     * @notice Emitted when an account is frozen or unfrozen.
-     * @param  caller  The address that froze or unfroze the account
-     * @param  account The address that was frozen or unfrozen
-     * @param  frozen  Whether the account is frozen
-     */
-    event FrozenSet(address indexed caller, address indexed account, bool frozen);
 
     /**
      * @notice Emitted when the maximum redeem fee rate is updated.
@@ -226,17 +214,15 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Emitted when a redeem request is filled, fully or partially.
      * @param  requestId           The ID of the redeem request
-     * @param  owner               The owner of the redeem request
-     * @param  recipient           The address receiving the assets
+     * @param  owner               The owner of the redeem request, receiving the assets
      * @param  sharesBurned        The amount of vault shares burned [share units]
      * @param  savingsSharesBurned The amount of savings shares redeemed [savings share units]
-     * @param  assetsReceived      The amount of assets sent to, or made claimable by, the
-     *                             recipient [asset units]
+     * @param  assetsReceived      The amount of assets sent to, or made claimable by, the owner
+     *                             [asset units]
      */
     event Redeem(
         uint256 indexed requestId,
         address indexed owner,
-        address indexed recipient,
         uint256         sharesBurned,
         uint256         savingsSharesBurned,
         uint256         assetsReceived
@@ -250,17 +236,10 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     event RedeemFeeRateSet(address indexed caller, uint256 fee);
 
     /**
-     * @notice Emitted when the recipient of a redeem request is updated.
-     * @param  requestId The ID of the redeem request
-     * @param  recipient The new recipient of the request
-     */
-    event RedeemRecipientUpdated(uint256 indexed requestId, address indexed recipient);
-
-    /**
      * @notice Emitted when a redemption is requested.
      * @param  requestId       The ID of the redeem request
-     * @param  owner           The address that created the request
-     * @param  recipient       The address to receive the assets when the request is filled
+     * @param  owner           The address that created the request, to receive the assets when it
+     *                         is filled
      * @param  sharesToBurn    The amount of vault shares transferred in, including the fee
      *                         [share units]
      * @param  feeSharesBurned The amount of vault shares burned as the redeem fee [share units]
@@ -268,7 +247,6 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     event RedeemRequest(
         uint256 indexed requestId,
         address indexed owner,
-        address indexed recipient,
         uint256         sharesToBurn,
         uint256         feeSharesBurned
     );
@@ -278,14 +256,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @param  referral  The referral ID (16-bit) used for tracking user acquisition
      * @param  requestId The ID of the deposit request
      * @param  owner     The address that created the request
-     * @param  recipient The address to receive the shares when the request is filled
      * @param  assets    The amount of underlying assets deposited [asset units]
      */
     event Referral(
         uint16  indexed referral,
         uint256 indexed requestId,
         address         owner,
-        address         recipient,
         uint256         assets
     );
 
@@ -310,6 +286,14 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @param  caller The address that unpaused the vault
      */
     event Unpaused(address indexed caller);
+
+    /**
+     * @notice Emitted when the compliance status of a user is set.
+     * @param  caller The address that set the status
+     * @param  user   The address of the user
+     * @param  status The new status of the user
+     */
+    event UserStatusSet(address indexed caller, address indexed user, UserStatus status);
 
     /**
      * @notice Emitted when the bounds for the Vault Savings Rate (VSR) are updated.
@@ -348,7 +332,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /// @notice Thrown when the redeem fee rate is above the maximum redeem fee rate.
     error FeeTooHigh();
 
-    /// @notice Thrown when an account involved in the call is frozen.
+    /// @notice Thrown when a user involved in the call is frozen.
     error Frozen();
 
     /// @notice Thrown when the impairment amount is greater than total assets.
@@ -389,11 +373,14 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      */
     error NoRequest();
 
-    /// @notice Thrown when the recipient has no claimable assets.
+    /// @notice Thrown when the account has no claimable assets.
     error NothingToClaim();
 
     /// @notice Thrown when the caller is not the owner of the request.
     error NotRequestOwner();
+
+    /// @notice Thrown when the caller is not a whitelisted user.
+    error NotWhitelisted();
 
     /// @notice Thrown when cancelling more savings shares than the deposit request has.
     error SavingsSharesTooHigh();
@@ -406,9 +393,6 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         pending request.
      */
     error StartIdTooSmall();
-
-    /// @notice Thrown when the recipient is the vault itself.
-    error VaultIsRecipient();
 
     /// @notice Thrown when the VSR is above the maximum allowed bound.
     error VSRTooHigh();
@@ -427,9 +411,6 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /// @notice Thrown when the minimum redeem is set to zero.
     error ZeroMinRedeem();
-
-    /// @notice Thrown when the recipient is `address(0)`.
-    error ZeroRecipient();
 
     /**********************************************************************************************/
     /*** Initialization and upgradeability                                                      ***/
@@ -568,23 +549,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function setVSR(uint256 vsr_) external;
 
     /**
-     * @notice Freezes or unfreezes an account.
-     * @dev    This function can only be called by accounts with `OPERATOR_ROLE`.
-     *         A frozen account cannot send or receive shares, request deposits or redeems, be set
-     *         as the recipient of a new request, or claim.
-     *         A pending deposit request whose owner or recipient is frozen is never filled. It
-     *         blocks the deposit queue until it is cancelled, by its owner or by an operator on
-     *         behalf of its owner with `requestDepositCancellation()`.
-     *         The assets of a deposit cancellation or redeem request are not sent if its owner or
-     *         recipient is frozen. They are held as claimable assets, of the owner if it is frozen
-     *         and of the recipient otherwise, until that account is unfrozen.
-     * @param  account_ The address to freeze or unfreeze
-     * @param  frozen_  Whether the account is frozen
-     */
-    function setFrozen(address account_, bool frozen_) external;
-
-    /**
-     * @notice Fills pending deposit requests in queue order, minting shares to their recipients.
+     * @notice Fills pending deposit requests in queue order, minting shares to their owners.
      * @dev    This function can only be called by accounts with `OPERATOR_ROLE` while the vault is
      *         not paused. Processing is limited by `maxSavingsShares_`, `maxRequests_`, and the
      *         available capacity. The last processed request may be partially filled.
@@ -597,12 +562,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Fills pending deposit cancellation requests in queue order, redeeming their savings
-     *         shares for their recipients.
+     *         shares for their owners.
      * @dev    This function can only be called by accounts with `OPERATOR_ROLE`, including while
      *         the vault is paused. Processing is limited by `maxSavingsShares_`, `maxRequests_`,
      *         and the savings shares the vault can redeem. The last processed request may be
-     *         partially filled. Assets that cannot be sent to a recipient are credited as claimable
-     *         assets.
+     *         partially filled. Assets that cannot be sent to an owner, or whose owner is frozen,
+     *         are credited to the owner as claimable assets.
      * @param  maxSavingsShares_ The maximum amount of savings shares to process
      *                           [savings share units]
      * @param  maxRequests_      The maximum number of queue entries to visit
@@ -612,14 +577,14 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Fills pending redeem requests in queue order, burning their shares and redeeming
-     *         savings shares for their recipients.
+     *         savings shares for their owners.
      * @dev    This function can only be called by accounts with `OPERATOR_ROLE` while the vault is
      *         not paused. Processing is limited by `maxShares_`, `maxRequests_`, and the available
      *         liquid assets, which are re-checked before each request. The last processed request
      *         may be partially filled. The value of the burned vault shares is converted to savings
-     *         shares rounding down, which are then redeemed, so the recipient receives at most
-     *         that value and rounding stays with the vault. Assets that cannot be sent to a
-     *         recipient are credited as claimable assets.
+     *         shares rounding down, which are then redeemed, so the owner receives at most that
+     *         value and rounding stays with the vault. Assets that cannot be sent to an owner, or
+     *         whose owner is frozen, are credited to the owner as claimable assets.
      * @param  maxShares_   The maximum amount of vault shares to process [share units]
      * @param  maxRequests_ The maximum number of queue entries to visit
      */
@@ -636,6 +601,34 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @param  feeRate_ The new redeem fee rate [wad]
      */
     function setRedeemFeeRate(uint256 feeRate_) external;
+
+    /**********************************************************************************************/
+    /*** Compliance external functions                                                          ***/
+    /**********************************************************************************************/
+
+    /**
+     * @notice Registers a user, setting its status to `WHITELISTED`, so that it can make requests.
+     * @dev    This function can only be called by accounts with `COMPLIANCE_ROLE`, after the user
+     *         has been screened off-chain. Also unfreezes a frozen user.
+     * @param  user_ The address of the user
+     */
+    function setUserRegistered(address user_) external;
+
+    /**
+     * @notice Freezes a user, setting its status to `BLACKLISTED`.
+     * @dev    This function can only be called by accounts with `COMPLIANCE_ROLE`. A user is
+     *         unfrozen by registering it again with `setUserRegistered()`.
+     *         A frozen user cannot send or receive shares, spend an allowance, make requests or
+     *         claim.
+     *         A pending deposit request of a frozen user is never filled. It blocks the deposit
+     *         queue until an account with `COMPLIANCE_ROLE` cancels it on behalf of the user with
+     *         `requestDepositCancellation()`.
+     *         The deposit cancellation and redeem requests of a frozen user are processed, but the
+     *         assets are not sent. They are credited to the user as claimable assets, which can
+     *         only be claimed once the user is unfrozen.
+     * @param  user_ The address of the user
+     */
+    function freezeUser(address user_) external;
 
     /**********************************************************************************************/
     /*** Pauser external functions                                                              ***/
@@ -666,100 +659,62 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Requests a deposit of assets, which are deposited into the savings vault and queued
      *         to be converted into shares.
-     * @dev    Can only be called while the vault is not paused. `assets_` must be at least
-     *         `minDeposit` and `recipient_` must be neither `address(0)` nor the vault. Updates the
+     * @dev    Can only be called by a whitelisted user while the vault is not paused. `assets_`
+     *         must be at least `minDeposit`. The shares are minted to the caller. Updates the
      *         rate accumulator (via `drip()`) before depositing. If no unfilled deposit requests
      *         are queued ahead, the request is filled immediately, up to the available capacity, in
      *         which case the returned request may already be fully filled.
      * @param  assets_    The amount of assets to deposit [asset units]
-     * @param  recipient_ The address to receive the minted shares
      * @param  referral_  The referral ID (16-bit) for tracking
      * @return requestId_ The ID of the deposit request
      */
-    function requestDeposit(uint256 assets_, address recipient_, uint16 referral_)
-        external
-        returns (uint256 requestId_);
+    function requestDeposit(uint256 assets_, uint16 referral_) external returns (uint256 requestId_);
 
     /**
-     * @notice Cancels `savingsShares_` of a deposit request and queues them to be redeemed for
-     *         `recipient_`.
-     * @dev    Can only be called by the owner of the request, including while the vault is paused.
-     *         `savingsShares_` must be at least `minDepositCancellation` and at most the unfilled
-     *         savings shares of the request. If all of them are cancelled the deposit request is
-     *         removed, otherwise it keeps the rest and its position in the queue. `recipient_` must
-     *         be neither `address(0)` nor the vault. Does not drip and does not touch the rest of
+     * @notice Cancels `savingsShares_` of a deposit request and queues them to be redeemed for its
+     *         owner.
+     * @dev    Can only be called by the owner of the request while it is whitelisted, or by an
+     *         account with `COMPLIANCE_ROLE` on behalf of a frozen owner, including while the vault
+     *         is paused. `savingsShares_` must be at least `minDepositCancellation` and at most the
+     *         unfilled savings shares of the request. If all of them are cancelled the deposit
+     *         request is removed, otherwise it keeps the rest and its position in the queue. Does
+     *         not drip and does not touch the rest of
      *         the deposit queue: a fully cancelled entry stays in place until
      *         `processPendingDeposits` or an instant fill skips over it.
      * @param  requestId_     The ID of the deposit request to cancel
-     * @param  recipient_     The address to receive the assets when the cancellation is filled
      * @param  savingsShares_ The amount of savings shares to cancel [savings share units]
      * @return newRequestId_  The ID of the deposit cancellation request
      */
-    function requestDepositCancellation(
-        uint256 requestId_,
-        address recipient_,
-        uint256 savingsShares_
-    ) external returns (uint256 newRequestId_);
+    function requestDepositCancellation(uint256 requestId_, uint256 savingsShares_)
+        external
+        returns (uint256 newRequestId_);
 
     /**
      * @notice Requests a redemption of shares, which are transferred to the vault and queued to be
      *         redeemed for assets.
-     * @dev    Can only be called while the vault is not paused. `shares_` must be at least
-     *         `minRedeem`, checked before the fee is deducted, and `recipient_` must be neither
-     *         `address(0)` nor the vault. Updates the rate accumulator (via `drip()`) before
-     *         transferring. The redeem fee is burned upfront from `shares_`, rounding up, and the
+     * @dev    Can only be called by a whitelisted user while the vault is not paused. `shares_`
+     *         must be at least `minRedeem`, checked before the fee is deducted. The assets are sent
+     *         to the caller. Updates the rate accumulator (via `drip()`) before transferring. The redeem fee is burned upfront from `shares_`, rounding up, and the
      *         remaining shares are queued.
      * @param  shares_    The amount of shares to redeem, including the fee [share units]
-     * @param  recipient_ The address to receive the assets when the request is filled
      * @return requestId_ The ID of the redeem request
      */
-    function requestRedeem(uint256 shares_, address recipient_)
-        external
-        returns (uint256 requestId_);
-
-    /**********************************************************************************************/
-    /*** Request update functions                                                               ***/
-    /**********************************************************************************************/
-
-    /**
-     * @notice Updates the recipient of a deposit request.
-     * @dev    Can only be called by the owner of the request.
-     * @param  requestId_ The ID of the deposit request
-     * @param  recipient_ The new address to receive the shares when the request is filled
-     */
-    function updateDepositRecipient(uint256 requestId_, address recipient_) external;
-
-    /**
-     * @notice Updates the recipient of a deposit cancellation request.
-     * @dev    Can only be called by the owner of the request.
-     * @param  requestId_ The ID of the deposit cancellation request
-     * @param  recipient_ The new address to receive the assets when the request is filled
-     */
-    function updateDepositCancellationRecipient(uint256 requestId_, address recipient_) external;
-
-    /**
-     * @notice Updates the recipient of a redeem request.
-     * @dev    Can only be called by the owner of the request.
-     * @param  requestId_ The ID of the redeem request
-     * @param  recipient_ The new address to receive the assets when the request is filled
-     */
-    function updateRedeemRecipient(uint256 requestId_, address recipient_) external;
+    function requestRedeem(uint256 shares_) external returns (uint256 requestId_);
 
     /**********************************************************************************************/
     /*** Claim functions                                                                        ***/
     /**********************************************************************************************/
 
     /**
-     * @notice Transfers all claimable assets of `recipient_` to `recipient_`.
-     * @dev    Permissionless, assets always go to `recipient_`.
-     *         Reverts if the recipient has nothing to claim or the asset transfer fails.
-     *         Reverts if the recipient is frozen.
+     * @notice Transfers all claimable assets of `account_` to `account_`.
+     * @dev    Permissionless, assets always go to `account_`.
+     *         Reverts if the account has nothing to claim, is frozen, or the asset transfer fails.
      *         Claimable assets cannot be redirected to another address and there is no admin sweep,
-     *         so assets of a recipient that can never receive are only recoverable via an upgrade.
-     * @param  recipient_ The address whose claimable assets are transferred to it
-     * @return assets_    The amount of assets transferred [asset units]
+     *         so assets of an account that can never receive are only recoverable via an upgrade.
+     * @param  account_ The address whose claimable assets are transferred to it
+     * @return assets_  The amount of assets transferred [asset units]
      */
-    function claim(address recipient_) external returns (uint256 assets_);
+    function claim(address account_) external returns (uint256 assets_);
 
     /**********************************************************************************************/
     /*** EIP712 external mutating functions                                                     ***/
@@ -800,6 +755,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
     /*** Constants                                                                              ***/
     /**********************************************************************************************/
+
+    /// @notice Returns the identifier of the role that can register and freeze users.
+    function COMPLIANCE_ROLE() external view returns (bytes32);
 
     /// @notice Returns the identifier of the role that can adjust the total assets.
     function LOSS_MANAGER_ROLE() external view returns (bytes32);
@@ -947,14 +905,13 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         exist. A fully cancelled request still in the queue is returned with zero shares.
      * @param  requestId_ The ID of the deposit request
      * @return owner_     The owner of the request
-     * @return recipient_ The address to receive the shares when the request is filled
      * @return timestamp_ The timestamp of the request [unix epoch time]
      * @return shares_    The unfilled savings shares of the request [savings share units]
      */
     function getPendingDepositRequest(uint256 requestId_)
         external
         view
-        returns (address owner_, address recipient_, uint64 timestamp_, uint256 shares_);
+        returns (address owner_, uint64 timestamp_, uint256 shares_);
 
     /**
      * @notice Returns the deposit requests from the first unprocessed pending request to the end of
@@ -991,14 +948,13 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         exist.
      * @param  requestId_ The ID of the deposit cancellation request
      * @return owner_     The owner of the request
-     * @return recipient_ The address to receive the assets when the request is filled
      * @return timestamp_ The timestamp of the request [unix epoch time]
      * @return shares_    The unfilled savings shares of the request [savings share units]
      */
     function getPendingDepositCancellationRequest(uint256 requestId_)
         external
         view
-        returns (address owner_, address recipient_, uint64 timestamp_, uint256 shares_);
+        returns (address owner_, uint64 timestamp_, uint256 shares_);
 
     /**
      * @notice Returns the deposit cancellation requests from the first unprocessed pending request
@@ -1035,14 +991,13 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         exist.
      * @param  requestId_ The ID of the redeem request
      * @return owner_     The owner of the request
-     * @return recipient_ The address to receive the assets when the request is filled
      * @return timestamp_ The timestamp of the request [unix epoch time]
      * @return shares_    The unfilled vault shares of the request [share units]
      */
     function getPendingRedeemRequest(uint256 requestId_)
         external
         view
-        returns (address owner_, address recipient_, uint64 timestamp_, uint256 shares_);
+        returns (address owner_, uint64 timestamp_, uint256 shares_);
 
     /**
      * @notice Returns the redeem requests from the first unprocessed pending request to the end of
@@ -1092,7 +1047,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Returns the assets of `account_` that are claimable via `claim()`.
-     * @param  account_ The address of the recipient
+     * @param  account_ The address of the account
      * @return assets_  The amount of claimable assets [asset units]
      */
     function claimableAssetsOf(address account_) external view returns (uint256 assets_);
@@ -1115,13 +1070,6 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function convertToShares(uint256 assets_) external view returns (uint256 shares_);
 
     /**
-     * @notice Returns whether `account_` is frozen.
-     * @param  account_  The address of the account
-     * @return isFrozen_ Whether the account is frozen
-     */
-    function frozen(address account_) external view returns (bool isFrozen_);
-
-    /**
      * @notice Returns the current rate accumulator calculated up to the current block timestamp.
      *         [ray]
      */
@@ -1139,5 +1087,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         timestamp. [asset units]
      */
     function totalAssets() external view returns (uint256);
+
+    /**
+     * @notice Returns the compliance status of `user_`.
+     * @param  user_   The address of the user
+     * @return status_ The status of the user
+     */
+    function userStatus(address user_) external view returns (UserStatus status_);
 
 }
