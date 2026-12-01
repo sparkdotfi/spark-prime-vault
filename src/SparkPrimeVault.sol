@@ -152,7 +152,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     mapping (address account => mapping (address spender => uint256 amount))
         public override allowance;
 
-    // TODO: Decide if the shares of frozen users should accrue yield.
     mapping (address user => UserStatus status) public override userStatus;
 
     modifier whenNotPaused() {
@@ -344,6 +343,12 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     }
 
     function freezeUser(address user_) external override onlyRole(COMPLIANCE_ROLE) {
+        // All shares of the user are queued for redemption, without a fee, so that they end up as
+        // claimable assets that the user can only claim once unfrozen.
+        uint256 shares_ = balanceOf[user_];
+
+        if (shares_ != 0) _queueRedeem(user_, shares_, 0);
+
         _setUserStatus(user_, UserStatus.BLACKLISTED);
     }
 
@@ -423,25 +428,11 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             require(msg.sender == depositRequest_.owner, NotRequestOwner());
             _revertIfNotWhitelisted(msg.sender);
         }
+
         require(savingsShares_ >= minDepositCancellation, BelowMinDepositCancellation());
         require(savingsShares_ <= depositRequest_.shares, SavingsSharesTooHigh());
 
-        _depositCancellationRequests.push(
-            Request(depositRequest_.owner, uint64(block.timestamp), savingsShares_)
-        );
-
-        newRequestId_ = _depositCancellationRequests.length - 1;
-
-        pendingDepositSavingsShares          -= savingsShares_;
-        pendingCancelledDepositSavingsShares += savingsShares_;
-
-        if (depositRequest_.shares == savingsShares_) {
-            delete _depositRequests[requestId_];
-        } else {
-            _depositRequests[requestId_].shares = depositRequest_.shares - savingsShares_;
-        }
-
-        emit DepositCancellationRequest(requestId_, newRequestId_, savingsShares_);
+        return _cancelDeposit(requestId_, depositRequest_, savingsShares_);
     }
 
     function requestRedeem(uint256 shares_)
@@ -456,24 +447,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         drip();
 
-        _transfer(msg.sender, address(this), shares_);
-
         // The fee is burned upfront in shares.
-        uint256 fee_ = _divUp(shares_ * redeemFeeRate, WAD);
-
-        _burn(address(this), fee_);
-
-        uint256 queuedShares_ = shares_ - fee_;
-
-        _redeemRequests.push(
-            Request(msg.sender, uint64(block.timestamp), queuedShares_)
-        );
-
-        requestId_ = _redeemRequests.length - 1;
-
-        pendingRedeemShares += queuedShares_;
-
-        emit RedeemRequest(requestId_, msg.sender, shares_, fee_);
+        return _queueRedeem(msg.sender, shares_, _divUp(shares_ * redeemFeeRate, WAD));
     }
 
     /**********************************************************************************************/
@@ -878,10 +853,12 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
             if (request_.shares == 0) continue;  // Cancelled
 
-            // A request with a frozen owner is never filled, it blocks the queue until it is
-            // cancelled, which a compliance account can do on behalf of its owner.
-            // TODO: Earmark the savings shares of such requests so that they cannot be taken.
-            if (_isFrozen(request_.owner)) break;
+            // A request with a frozen owner is never filled, it is cancelled so that its assets end
+            // up as claimable assets of the owner.
+            if (_isFrozen(request_.owner)) {
+                _cancelDeposit(i_, request_, request_.shares);
+                continue;
+            }
 
             // Allow processing cancelled deposits while `remaining_ == 0`.
             if (remaining_ == 0) break;
@@ -979,6 +956,54 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         }
 
         processedRedeemCount = i_;
+    }
+
+    // Moves `savingsShares_` of a pending deposit request to the deposit cancellation queue.
+    function _cancelDeposit(
+        uint256        requestId_,
+        Request memory depositRequest_,
+        uint256        savingsShares_
+    )
+        internal
+        returns (uint256 newRequestId_)
+    {
+        _depositCancellationRequests.push(
+            Request(depositRequest_.owner, uint64(block.timestamp), savingsShares_)
+        );
+
+        newRequestId_ = _depositCancellationRequests.length - 1;
+
+        pendingDepositSavingsShares          -= savingsShares_;
+        pendingCancelledDepositSavingsShares += savingsShares_;
+
+        if (depositRequest_.shares == savingsShares_) {
+            delete _depositRequests[requestId_];
+        } else {
+            _depositRequests[requestId_].shares = depositRequest_.shares - savingsShares_;
+        }
+
+        emit DepositCancellationRequest(requestId_, newRequestId_, savingsShares_);
+    }
+
+    // Escrows `shares_` of `owner_` in the vault, burns `fee_` of them and queues the rest for
+    // redemption.
+    function _queueRedeem(address owner_, uint256 shares_, uint256 fee_)
+        internal
+        returns (uint256 requestId_)
+    {
+        _transfer(owner_, address(this), shares_);
+
+        _burn(address(this), fee_);
+
+        uint256 queuedShares_ = shares_ - fee_;
+
+        _redeemRequests.push(Request(owner_, uint64(block.timestamp), queuedShares_));
+
+        requestId_ = _redeemRequests.length - 1;
+
+        pendingRedeemShares += queuedShares_;
+
+        emit RedeemRequest(requestId_, owner_, shares_, fee_);
     }
 
     function _redeemSavings(uint256 savingsShares_, address owner_)

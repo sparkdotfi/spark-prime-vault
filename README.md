@@ -43,9 +43,10 @@ Minting and burning are permissioned. Every user has a `userStatus`: `NONE` (the
 - **Requests**: `requestDeposit`, `requestRedeem` and `requestDepositCancellation` revert with `NotWhitelisted` unless the caller is `WHITELISTED`. Requests have no `recipient`: shares and assets always go to the request `owner`.
 - **Transfers**: Shares are freely transferable, including to users that are not registered, but a holder must be `WHITELISTED` to redeem them.
 - **Freezing**: `COMPLIANCE_ROLE` calls `freezeUser(user)`, which sets the status to `BLACKLISTED`. A frozen user cannot send or receive shares, spend an allowance (`transferFrom`), make requests, or `claim`. Calling `setUserRegistered(user)` again unfreezes it.
-- **Pending requests of frozen users**:
-  - A pending deposit request of a frozen user is never filled and blocks the deposit queue. `COMPLIANCE_ROLE` cancels it on behalf of the user with `requestDepositCancellation`.
-  - Deposit cancellation and redeem requests of a frozen user are still processed, but the assets are not sent. They are credited to `claimableAssetsOf[user]` and can only be claimed once the user is unfrozen.
+- **Funds of frozen users**: All of a frozen user's funds end up as USDC in `claimableAssetsOf[user]`, which can only be claimed once the user is unfrozen.
+  - `freezeUser` queues all of the user's shares for redemption, without a fee or minimum. They earn the VSR until processed, like any queued redeem.
+  - A pending deposit request of a frozen user is never filled: `processPendingDeposits` moves it to the deposit cancellation queue. `COMPLIANCE_ROLE` can also cancel it on behalf of the user with `requestDepositCancellation`.
+  - Deposit cancellation and redeem requests of a frozen user are still processed, but the assets are not sent. They are credited as claimable assets instead.
 
 ### 3. Deposits & Deposit Queue
 

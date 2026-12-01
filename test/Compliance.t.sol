@@ -216,7 +216,55 @@ contract ComplianceTests is TestBase {
     /*** Processing and claims                                                                  ***/
     /**********************************************************************************************/
 
-    function test_processPendingDeposits_frozenRequestBlocksQueueUntilCancelled() external {
+    function test_freezeUser_sharesQueuedForRedemption() external {
+        // A redeem fee is set, but the redemption of a frozen user is not charged.
+        _setMaxRedeemFeeRate(0.01e18);
+        _setRedeemFeeRate(0.01e18);
+
+        _requestDeposit(user, 1_000_000e6);
+
+        uint256 shares = spPrime.balanceOf(user);
+
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.RedeemRequest(0, user, shares, 0);
+
+        _freeze(user);
+
+        // All shares are escrowed and queued without a fee.
+        assertEq(spPrime.balanceOf(user),             0);
+        assertEq(spPrime.balanceOf(address(spPrime)), shares);
+        assertEq(spPrime.pendingRedeemShares(),       shares);
+
+        ( address owner, , uint256 queuedShares ) = spPrime.getPendingRedeemRequest(0);
+
+        assertEq(owner,        user);
+        assertEq(queuedShares, shares);
+
+        // Processing credits the assets as claimable, which can only be claimed once unfrozen.
+        _processPendingRedeems(1);
+
+        assertEq(spPrime.totalSupply(),           0);
+        assertEq(usdc.balanceOf(user),            0);
+        assertEq(spPrime.claimableAssetsOf(user), 1_000_000e6 - 2);
+
+        vm.expectRevert(ISparkPrimeVault.Frozen.selector);
+        spPrime.claim(user);
+
+        _register(user);
+
+        spPrime.claim(user);
+
+        assertEq(usdc.balanceOf(user),            1_000_000e6 - 2);
+        assertEq(spPrime.claimableAssetsOf(user), 0);
+    }
+
+    function test_freezeUser_noShares() external {
+        _freeze(user);
+
+        assertEq(spPrime.pendingRedeemRequestsLength(), 0);
+    }
+
+    function test_processPendingDeposits_frozenRequestCancelled() external {
         _setCapacity(0);
 
         uint256 savingsShares = spUSDC.convertToShares(1_000_000e6);
@@ -227,23 +275,23 @@ contract ComplianceTests is TestBase {
         _freeze(user);
         _setCapacity(VAULT_CAPACITY);
 
-        // The frozen request at the head is not filled, and blocks the queue.
-        _processPendingDeposits();
-
-        assertEq(spPrime.balanceOf(user),               0);
-        assertEq(spPrime.balanceOf(user2),              0);
-        assertEq(spPrime.processedDepositCount(),       0);
-        assertEq(spPrime.pendingDepositSavingsShares(), savingsShares * 2);
-
-        // Compliance cancels the request on behalf of its frozen owner.
-        vm.prank(compliance);
-        spPrime.requestDepositCancellation(0, savingsShares);
+        // The frozen request is not filled, it is moved to the deposit cancellation queue and the
+        // requests behind it are filled.
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.DepositCancellationRequest(0, 0, savingsShares);
 
         _processPendingDeposits();
 
-        assertEq(spPrime.balanceOf(user),               0);
-        assertEq(spPrime.balanceOf(user2),              1_000_000e6 - 1);
-        assertEq(spPrime.pendingDepositSavingsShares(), 0);
+        assertEq(spPrime.balanceOf(user),                        0);
+        assertEq(spPrime.balanceOf(user2),                       1_000_000e6 - 1);
+        assertEq(spPrime.processedDepositCount(),                2);
+        assertEq(spPrime.pendingDepositSavingsShares(),          0);
+        assertEq(spPrime.pendingCancelledDepositSavingsShares(), savingsShares);
+
+        ( address owner, , uint256 shares ) = spPrime.getPendingDepositCancellationRequest(0);
+
+        assertEq(owner,  user);
+        assertEq(shares, savingsShares);
 
         // The assets of the cancelled request are held as claimable assets of the frozen owner.
         vm.expectEmit(address(spPrime));

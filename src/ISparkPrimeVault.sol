@@ -552,7 +552,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @notice Fills pending deposit requests in queue order, minting shares to their owners.
      * @dev    This function can only be called by accounts with `OPERATOR_ROLE` while the vault is
      *         not paused. Processing is limited by `maxSavingsShares_`, `maxRequests_`, and the
-     *         available capacity. The last processed request may be partially filled.
+     *         available capacity. The last processed request may be partially filled. Requests of
+     *         frozen users are not filled, they are moved to the deposit cancellation queue.
      * @param  maxSavingsShares_ The maximum amount of savings shares to process
      *                           [savings share units]
      * @param  maxRequests_      The maximum number of queue entries to visit, counting fully
@@ -618,14 +619,16 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @notice Freezes a user, setting its status to `BLACKLISTED`.
      * @dev    This function can only be called by accounts with `COMPLIANCE_ROLE`. A user is
      *         unfrozen by registering it again with `setUserRegistered()`.
+     *         All funds of a frozen user end up as claimable assets, which it can only claim once
+     *         unfrozen:
+     *         - All shares of the user are queued for redemption, without a fee or minimum.
+     *         - A pending deposit request of the user is never filled. `processPendingDeposits()`
+     *           moves it to the deposit cancellation queue, and an account with `COMPLIANCE_ROLE`
+     *           can also cancel it on behalf of the user with `requestDepositCancellation()`.
+     *         - The deposit cancellation and redeem requests of the user are processed, but the
+     *           assets are not sent. They are credited to the user as claimable assets.
      *         A frozen user cannot send or receive shares, spend an allowance, make requests or
      *         claim.
-     *         A pending deposit request of a frozen user is never filled. It blocks the deposit
-     *         queue until an account with `COMPLIANCE_ROLE` cancels it on behalf of the user with
-     *         `requestDepositCancellation()`.
-     *         The deposit cancellation and redeem requests of a frozen user are processed, but the
-     *         assets are not sent. They are credited to the user as claimable assets, which can
-     *         only be claimed once the user is unfrozen.
      * @param  user_ The address of the user
      */
     function freezeUser(address user_) external;
