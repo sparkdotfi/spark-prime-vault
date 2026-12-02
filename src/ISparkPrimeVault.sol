@@ -11,27 +11,6 @@ import { IERC20Permit }   from "../lib/oz/contracts/token/ERC20/extensions/IERC2
 interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumerable {
 
     /**********************************************************************************************/
-    /*** Enums                                                                                  ***/
-    /**********************************************************************************************/
-
-    /**
-     * @notice Represents the status of an account interacting with the vault.
-     * @param  NONE       Default status. Cannot call `request*` functions; non-`FROZEN` so can send
-     *                    or receive vault tokens and claim assets. Processed redemptions and
-     *                    cancellations credit `claimableAssetsOf` instead of transferring directly.
-     * @param  REGISTERED Allowed to call `request*` functions and receive direct payouts when
-     *                    redemptions or cancellations are processed.
-     * @param  FROZEN     Blocked from `request*` functions, sending or receiving vault tokens, and
-     *                    claiming assets. Processed redemptions and cancellations credit
-     *                    `claimableAssetsOf`.
-     */
-    enum AccountStatus {
-        NONE,
-        REGISTERED,
-        FROZEN
-    }
-
-    /**********************************************************************************************/
     /*** Structs                                                                                ***/
     /**********************************************************************************************/
 
@@ -54,16 +33,20 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
 
     /**
-     * @notice Emitted when an account's status is updated.
+     * @notice Emitted when an account is frozen (prevented from having their pending requests
+     *         processed and from transferring).
      * @param  caller  The address that updated the account status
-     * @param  account The address whose status was updated
-     * @param  status  The new status of `account`
+     * @param  account The address that is frozen
      */
-    event AccountStatusSet(
-        address       indexed caller,
-        address       indexed account,
-        AccountStatus         status
-    );
+    event AccountFrozen(address indexed caller, address indexed account);
+
+    /**
+     * @notice Emitted when an account is unfrozen (allowed to have their pending requests
+     *         processed and to transfer).
+     * @param  caller  The address that updated the account status
+     * @param  account The address that is unfrozen
+     */
+    event AccountUnfrozen(address indexed caller, address indexed account);
 
     /**
      * @notice Emitted when the maximum capacity is updated.
@@ -323,10 +306,13 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
 
     /// @notice Thrown when an account has `FROZEN` status.
-    error AccountFrozen();
+    error AccountIsFrozen();
 
     /// @notice Thrown when an account does not have `REGISTERED` status.
     error AccountNotRegistered();
+
+    /// @notice Thrown when an authorization is expired.
+    error AuthorizationExpired();
 
     /// @notice Thrown when the deposit amount is below the minimum deposit.
     error BelowMinDeposit();
@@ -354,6 +340,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /// @notice Thrown when an address is either zero or the vault itself.
     error InvalidAddress();
+
+    /// @notice Thrown when an authorization is invalid.
+    error InvalidAuthorization();
 
     /**
      * @notice Thrown when a request ID is past the end of the queue or, in the single-request
@@ -386,6 +375,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         filled.
      */
     error NoRequest();
+
+    /// @notice Thrown when a provided authorizer address does not have `AUTHORIZER_ROLE`.
+    error NotAuthorizer();
 
     /// @notice Thrown when the recipient has no claimable assets.
     error NothingToClaim();
@@ -540,13 +532,18 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
 
     /**
-     * @notice Sets the status of `account_`.
+     * @notice Freezes the status of `account_`.
      * @dev    This function can only be called by accounts with `OPERATOR_ROLE`.
-     *         Any address can be set to `NONE`, `REGISTERED`, or `FROZEN`.
-     * @param  account_ The address whose status is being updated
-     * @param  status_  The new status for `account_`
+     * @param  account_ The address that is frozen
      */
-    function setAccountStatus(address account_, AccountStatus status_) external;
+    function freezeAccount(address account_) external;
+
+    /**
+     * @notice Unfreezes the status of `account_`.
+     * @dev    This function can only be called by accounts with `OPERATOR_ROLE`.
+     * @param  account_ The address that is unfrozen
+     */
+    function unfreezeAccount(address account_) external;
 
     /**
      * @notice Sets the maximum capacity of the vault.
@@ -657,11 +654,20 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         `drip()`) before depositing. If no unfilled deposit requests are queued ahead, the
      *         request is filled immediately, up to the available capacity, in which case the
      *         returned request may already be fully filled.
-     * @param  assets_    The amount of assets to deposit [asset units]
-     * @param  referral_  The referral ID (16-bit) for tracking
-     * @return requestId_ The ID of the deposit request
+     * @param  assets_        The amount of assets to deposit [asset units]
+     * @param  referral_      The referral ID (16-bit) for tracking
+     * @return requestId_     The ID of the deposit request
+     * @param  authorizer_    The account that authorized this caller to make requests
+     * @param  deadline_      The deadline for the authorization
+     * @param  authorization_ The authorization (signature) over the caller and deadline
      */
-    function requestDeposit(uint256 assets_, uint16 referral_)
+    function requestDeposit(
+        uint256        assets_,
+        uint16         referral_,
+        address        authorizer_,
+        uint256        deadline_,
+        bytes   memory authorization_
+    )
         external
         returns (uint256 requestId_);
 
@@ -691,10 +697,18 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         paused. `shares_` must be at least `minRedeem`, checked before the fee is deducted.
      *         Updates the rate accumulator (via `drip()`) before transferring. The redeem fee is
      *         burned upfront from `shares_`, rounding up, and the remaining shares are queued.
-     * @param  shares_    The amount of shares to redeem, including the fee [share units]
-     * @return requestId_ The ID of the redeem request
+     * @param  shares_        The amount of shares to redeem, including the fee [share units]
+     * @return requestId_     The ID of the redeem request
+     * @param  authorizer_    The account that authorized this caller to make requests
+     * @param  deadline_      The deadline for the authorization
+     * @param  authorization_ The authorization (signature) over the caller and deadline
      */
-    function requestRedeem(uint256 shares_) external returns (uint256 requestId_);
+    function requestRedeem(
+        uint256        shares_,
+        address        authorizer_,
+        uint256        deadline_,
+        bytes   memory authorization_
+    ) external returns (uint256 requestId_);
 
     /**********************************************************************************************/
     /*** Claim functions                                                                        ***/
@@ -751,6 +765,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
     /*** Constants                                                                              ***/
     /**********************************************************************************************/
+
+    /// @notice Returns the identifier of the role that can authorize requests.
+    function AUTHORIZER_ROLE() external view returns (bytes32);
+
+    /// @notice Returns the EIP-712 typehash of the authorization struct.
+    function AUTHORIZATION_TYPEHASH() external view returns (bytes32);
 
     /// @notice Returns the identifier of the role that can adjust the total assets.
     function LOSS_MANAGER_ROLE() external view returns (bytes32);
@@ -1019,11 +1039,11 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
 
     /**
-     * @notice Returns the status of `account_`.
+     * @notice Returns whether the given account is frozen.
      * @param  account_ The address to query
-     * @return status_  The account status (`NONE`, `REGISTERED`, or `FROZEN`)
+     * @return frozen_  Whether the account is frozen
      */
-    function accountStatusOf(address account_) external view returns (AccountStatus status_);
+    function isFrozen(address account_) external view returns (bool frozen_);
 
     /**
      * @notice Returns the value of the shares of `owner_`, calculated up to the current block
