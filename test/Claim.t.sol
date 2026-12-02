@@ -17,7 +17,8 @@ interface IERC4626Like {
 
 contract ClaimTests is TestBase {
 
-    address internal user = makeAddr("user");
+    address internal caller = makeAddr("caller");
+    address internal user   = makeAddr("user");
 
     function setUp() public override virtual {
         super.setUp();
@@ -25,34 +26,64 @@ contract ClaimTests is TestBase {
         vm.label(user, "user");
     }
 
-    function test_claim_nothingToClaim() external {
-        vm.expectRevert(ISparkPrimeVault.NothingToClaim.selector);
-        spPrime.claim(user);
-    }
+    function _createClaimable() internal {
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
 
-    function test_claim_transferAmountExceedsBalanceBoundary() external {
         _setCapacity(0);
         _requestDeposit(user, 1_000_000e6);
         _requestDepositCancellation(user, 0, spUSDC.convertToShares(1_000_000e6));
 
-        // Redeeming directly to the recipient fails, so assets are kept in the vault as claimable
-        vm.mockCallRevert(
-            address(spUSDC),
-            abi.encodeWithSelector(
-                IERC4626Like.redeem.selector,
-                spUSDC.convertToShares(1_000_000e6),
-                user,
-                address(spPrime)
-            ),
-            ""
-        );
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.FROZEN);
 
         _processPendingDepositCancellations(1);
+
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
+    }
+
+    function test_claim_nothingToClaim() external {
+        vm.expectRevert(ISparkPrimeVault.NothingToClaim.selector);
+        vm.prank(caller);
+        spPrime.claim(user);
+    }
+
+    function test_claim_callerFrozen() external {
+        _createClaimable();
+
+        _setAccountStatus(caller, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(caller);
+        spPrime.claim(user);
+
+        _setAccountStatus(caller, ISparkPrimeVault.AccountStatus.NONE);
+
+        vm.prank(caller);
+        spPrime.claim(user);
+    }
+
+    function test_claim_recipientFrozen() external {
+        _createClaimable();
+
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(caller);
+        spPrime.claim(user);
+
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
+
+        vm.prank(caller);
+        spPrime.claim(user);
+    }
+
+    function test_claim_transferAmountExceedsBalanceBoundary() external {
+        _createClaimable();
 
         // spPrime has 1 less than claimable amount
         deal(address(usdc), address(spPrime), 1_000_000e6 - 2);
 
         vm.expectRevert("ERC20: transfer amount exceeds balance");
+        vm.prank(caller);
         spPrime.claim(user);
 
         // spPrime has the full claimable amount
@@ -61,27 +92,12 @@ contract ClaimTests is TestBase {
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.Claim(user, 1_000_000e6 - 1);
 
+        vm.prank(caller);
         spPrime.claim(user);
     }
 
     function test_claim_transferFails() external {
-        _setCapacity(0);
-        _requestDeposit(user, 1_000_000e6);
-        _requestDepositCancellation(user, 0, spUSDC.convertToShares(1_000_000e6));
-
-        // Redeeming directly to the recipient fails, so assets are kept in the vault as claimable
-        vm.mockCallRevert(
-            address(spUSDC),
-            abi.encodeWithSelector(
-                IERC4626Like.redeem.selector,
-                spUSDC.convertToShares(1_000_000e6),
-                user,
-                address(spPrime)
-            ),
-            ""
-        );
-
-        _processPendingDepositCancellations(1);
+        _createClaimable();
 
         // Recipient is still unable to receive the asset (e.g. blacklisted)
         vm.mockCallRevert(
@@ -91,10 +107,13 @@ contract ClaimTests is TestBase {
         );
 
         vm.expectRevert(bytes(""));
+        vm.prank(caller);
         spPrime.claim(user);
     }
 
     function test_claim_fromDepositCancellation() external {
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
+
         _setCapacity(0);
         _requestDeposit(user, 1_000_000e6);
         _requestDepositCancellation(user, 0, spUSDC.convertToShares(1_000_000e6));
@@ -168,6 +187,7 @@ contract ClaimTests is TestBase {
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.Claim(user, 1_000_000e6 - 1);
 
+        vm.prank(caller);
         spPrime.claim(user);
 
         vaultState.totalClaimable = 0;
@@ -183,6 +203,8 @@ contract ClaimTests is TestBase {
     }
 
     function test_claim_fromRedeem() external {
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
+
         _requestDeposit(user, 1_000_000e6);
         _requestRedeem(user,  spPrime.convertToShares(500_000e6));
 
@@ -258,6 +280,7 @@ contract ClaimTests is TestBase {
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.Claim(user, 500_000e6 - 1);
 
+        vm.prank(caller);
         spPrime.claim(user);
 
         vaultState.totalClaimable = 0;

@@ -14,6 +14,15 @@ contract RoleBasedTests is TestBase {
     address internal user         = makeAddr("user");
     address internal unauthorized = makeAddr("unauthorized");
 
+    function setUp() public override {
+        super.setUp();
+
+        vm.label(user,         "user");
+        vm.label(unauthorized, "unauthorized");
+
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
+    }
+
     function _notAuthorized(address account, bytes32 role) internal pure returns (bytes memory) {
         return abi.encodeWithSelector(
             IAccessControl.AccessControlUnauthorizedAccount.selector,
@@ -216,6 +225,9 @@ contract RoleBasedTests is TestBase {
         address user1 = makeAddr("user1");
         address user2 = makeAddr("user2");
 
+        _setAccountStatus(user1, ISparkPrimeVault.AccountStatus.REGISTERED);
+        _setAccountStatus(user2, ISparkPrimeVault.AccountStatus.REGISTERED);
+
         _requestDeposit(user1, 1_000_000e6);
         _requestDeposit(user2, 2_000_000e6);
         _pause();
@@ -230,6 +242,63 @@ contract RoleBasedTests is TestBase {
 
         assertEq(spPrime.assetsOf(user1), 1_000_000e6 - 2);
         assertEq(spPrime.assetsOf(user2), 2_000_000e6 - 2);
+    }
+
+    /**********************************************************************************************/
+    /*** setAccountStatus tests                                                                 ***/
+    /**********************************************************************************************/
+
+    function test_setAccountStatus_notOperator() external {
+        vm.expectRevert(_notAuthorized(unauthorized, OPERATOR_ROLE));
+        vm.prank(unauthorized);
+        spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
+    }
+
+    function test_setAccountStatus() external {
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.AccountStatusSet(
+            operator,
+            user,
+            ISparkPrimeVault.AccountStatus.NONE
+        );
+
+        vm.prank(operator);
+        spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
+
+        assertEq(
+            uint8(spPrime.accountStatusOf(user)),
+            uint8(ISparkPrimeVault.AccountStatus.NONE)
+        );
+
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.AccountStatusSet(
+            operator,
+            user,
+            ISparkPrimeVault.AccountStatus.REGISTERED
+        );
+
+        vm.prank(operator);
+        spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
+
+        assertEq(
+            uint8(spPrime.accountStatusOf(user)),
+            uint8(ISparkPrimeVault.AccountStatus.REGISTERED)
+        );
+
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.AccountStatusSet(
+            operator,
+            user,
+            ISparkPrimeVault.AccountStatus.FROZEN
+        );
+
+        vm.prank(operator);
+        spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        assertEq(
+            uint8(spPrime.accountStatusOf(user)),
+            uint8(ISparkPrimeVault.AccountStatus.FROZEN)
+        );
     }
 
     /**********************************************************************************************/

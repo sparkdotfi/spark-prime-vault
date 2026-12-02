@@ -4,7 +4,7 @@ An upgradeable (UUPS), yield-accruing vault token denominated in an underlying a
 
 `totalAssets()` (`totalSupply * chi`) is the value owed to share holders at the administered rate, not the assets held by the vault. The vault's savings share balance also backs pending deposits and cancellations, and `TAKER_ROLE` can move it out for external allocation, so it does not track `totalAssets()`.
 
-The vault token is a standard ERC-20 (with EIP-2612-style `permit`, supporting both EOA and ERC-1271 signatures) whose `decimals` match the underlying asset. Transfers to the zero address or to the vault itself are rejected.
+The vault token is a standard ERC-20 (with EIP-2612-style `permit`, supporting both EOA and ERC-1271 signatures) whose `decimals` match the underlying asset. Transfers to the zero address or to the vault itself are rejected, and `FROZEN` accounts cannot send, receive, or execute transfers of vault tokens.
 
 > [!WARNING]
 > **THIS VAULT IS INTENDED TO BE USED WITH `spark-vaults-v2@v1.0.1` AS THE `savings` VAULT. ANY OTHER `savings` IMPLEMENTATION SHOULD BE REVIEWED FROM FIRST PRINCIPLES.**
@@ -39,36 +39,33 @@ The vault token is a standard ERC-20 (with EIP-2612-style `permit`, supporting b
 
 Deposits are two-step: the user's assets go to the savings sleeve immediately, and vault shares are minted once there is capacity.
 
-- **Request**: `requestDeposit(assets, recipient, referral)` pulls `assets` from the caller, deposits them into the savings vault (`spUSDC`) and queues a request denominated in **savings shares**. Requires `assets >= minDeposit` and that `recipient` is neither the zero address nor the vault. Emits `Referral` (with the integrator's `referral` code) and `DepositRequest`.
+- **Request**: `requestDeposit(assets, referral)` (callable only by `REGISTERED` accounts) pulls `assets` from the caller (`owner`), deposits them into the savings vault (`spUSDC`), and queues a request denominated in **savings shares**. Requires `assets >= minDeposit`. Emits `Referral` (with the integrator's `referral` code) and `DepositRequest`.
 - **Instant Fill**: If the new request is the only pending deposit (nothing queued ahead of it) and capacity is available, it is processed within the same transaction.
 - **Queueing**: Otherwise the request waits in the FIFO `_depositRequests` queue. Queued depositors keep earning savings yield while waiting, since the vault holds their savings shares.
 - **Capacity**: Fills are bounded by `availableCapacity() = maxCapacity - totalSupply` (floored at 0), converted to savings shares.
-- **Processing**: `OPERATOR_ROLE` calls `processPendingDeposits(maxSavingsShares, maxRequests)`. Savings shares are converted to assets and then minted as `spPrime` to each request's `recipient` at the current `chi`. Requests can be **partially filled**; a partially filled request stays at the head of the queue.
-- **Updating the recipient**: The request `owner` can call `updateDepositRecipient(requestId, recipient)` to change who receives the minted shares.
+- **Processing**: `OPERATOR_ROLE` calls `processPendingDeposits(maxSavingsShares, maxRequests)`. Savings shares are converted to assets and then minted as `spPrime` to each request's `owner` at the current `chi`. Requests can be **partially filled**; a partially filled request stays at the head of the queue.
 
 ### 3. Deposit Cancellation & Cancellation Queue
 
-- **Request**: The request `owner` (only) calls `requestDepositCancellation(requestId, recipient, savingsShares)` on a still-pending deposit. `recipient` must be neither the zero address nor the vault. `savingsShares` must be at least `minDepositCancellation` and at most the request's unfilled savings shares; they move to the FIFO `_depositCancellationRequests` queue.
+- **Request**: `requestDepositCancellation(requestId, savingsShares)` can be called on a still-pending deposit by the request's `owner` if they have `REGISTERED` status, or by `OPERATOR_ROLE` on behalf of a deposit request whose `owner` does not have `REGISTERED` status (`NONE` or `FROZEN`). `savingsShares` must be at least `minDepositCancellation` and at most the request's unfilled savings shares; they move to the FIFO `_depositCancellationRequests` queue.
 - **Partial cancellation**: If all unfilled savings shares are cancelled, the deposit request is removed. Otherwise it keeps the rest and its position in the deposit queue.
 - **Cleanup**: Fully cancelled entries (zero shares) stay in the deposit queue until `processPendingDeposits` (or an instant fill) skips over them, which happens even when there is no available capacity. An instant fill is still possible behind cancelled entries, since it depends on `pendingDepositSavingsShares` rather than the queue length.
-- **Processing**: `OPERATOR_ROLE` calls `processPendingDepositCancellations(maxSavingsShares, maxRequests)`, which redeems the savings shares for the underlying asset and sends it to the `recipient`. Bounded by what the savings vault can redeem (`maxRedeem`). Because the refund is made from the queued savings shares, it includes all savings yield accrued while queued. Partial fills are supported.
-- **Updating the recipient**: The `owner` can call `updateDepositCancellationRecipient(requestId, recipient)`.
+- **Processing**: `OPERATOR_ROLE` calls `processPendingDepositCancellations(maxSavingsShares, maxRequests)`, which redeems the savings shares for the underlying asset and sends it to the `owner` (if `REGISTERED`, otherwise crediting `claimableAssetsOf[owner]`). Bounded by what the savings vault can redeem (`maxRedeem`). Because the refund is made from the queued savings shares, it includes all savings yield accrued while queued. Partial fills are supported.
 
 ### 4. Redemptions & Redeem Queue
 
 Redemptions are always asynchronous (there is no instant fill).
 
-- **Request**: `requestRedeem(shares, recipient)` transfers `shares` from the caller into the vault, requires `shares >= minRedeem` (checked before the fee) and that `recipient` is neither the zero address nor the vault.
-- **Redeem Fee**: The fee is taken **upfront in shares**: `fee = ceil(shares * redeemFeeRate / WAD)` is burned immediately, and only `shares - fee` is queued. The rate is locked in at request time. Emits `RedeemRequest(requestId, owner, recipient, sharesToBurn, feeSharesBurned)`.
+- **Request**: `requestRedeem(shares)` (callable only by `REGISTERED` accounts) transfers `shares` from the caller (`owner`) into the vault and requires `shares >= minRedeem` (checked before the fee).
+- **Redeem Fee**: The fee is taken **upfront in shares**: `fee = ceil(shares * redeemFeeRate / WAD)` is burned immediately, and only `shares - fee` is queued. The rate is locked in at request time. Emits `RedeemRequest(requestId, owner, sharesToBurn, feeSharesBurned)`.
 - **Queueing**: Queued shares are escrowed in the vault (counted in `pendingRedeemShares`) and keep earning vault yield until processed.
-- **Processing**: `OPERATOR_ROLE` calls `processPendingRedeems(maxShares, maxRequests)`. Bounded by `availableLiquidAssets()` (the savings vault's `maxWithdraw` for the vault). For each fill, the escrowed shares are burned, their value is converted to savings shares (rounding down, so rounding stays with the vault), and those savings shares are redeemed from the savings vault straight to the `recipient`. Partial fills are supported.
-- **Updating the recipient**: The `owner` can call `updateRedeemRecipient(requestId, recipient)`.
+- **Processing**: `OPERATOR_ROLE` calls `processPendingRedeems(maxShares, maxRequests)`. Bounded by `availableLiquidAssets()` (the savings vault's `maxWithdraw` for the vault). For each fill, the escrowed shares are burned, their value is converted to savings shares (rounding down, so rounding stays with the vault), and those savings shares are redeemed from the savings vault straight to the `owner` (if `REGISTERED`, otherwise crediting `claimableAssetsOf[owner]`). Partial fills are supported.
 
 ### 5. Handling Failing Redemptions & Claims
 
-- Assets are paid out to recipients by the savings vault directly. If the redemption of savings shares to a recipient fails, the assets are instead redeemed to the vault and credited to `claimableAssetsOf[recipient]`, so a failing request cannot block the queue. Emits `ClaimableAssetsIncreased`.
-- `claim(recipient)` is permissionless and always sends the assets to `recipient`; it reverts while transferring the assets to the recipient fails.
-- If the fallback redemption to the vault also fails (e.g. the savings vault is reverted for some reason or the vault itself cannot receive), the whole `process*` call reverts.
+- Assets are paid out to `REGISTERED` owners by the savings vault directly. If the `owner` is not `REGISTERED` (i.e., `NONE` or `FROZEN`), the direct redemption to the owner is skipped; instead, the assets are redeemed directly to the vault and credited to `claimableAssetsOf[owner]`. The same fallback also occurs if the redemption of savings shares to a `REGISTERED` owner fails, so a failing request cannot block the queue. Emits `ClaimableAssetsIncreased`.
+- `claim(recipient)` is permissionless for non-`FROZEN` accounts (reverts if either the caller or `recipient` has `FROZEN` status) and always sends the assets to `recipient`; it reverts while transferring the assets to `recipient` fails.
+- If the fallback redemption to the vault also fails (e.g. the savings vault reverted for some reason or the vault itself cannot receive), the whole `process*` call reverts.
 
 ### 6. Liquidity
 
@@ -85,10 +82,18 @@ Redemptions are always asynchronous (there is no instant fill).
 
 - `PAUSER_ROLE` can `pause`; `UNPAUSER_ROLE` can `unpause`.
 - While paused, `requestDeposit`, `requestRedeem`, `processPendingDeposits`, and `processPendingRedeems` revert.
-- Deposit cancellations stay available so depositors can always exit: `requestDepositCancellation` and `processPendingDepositCancellations` work while paused. Recipient updates, `claim`, `take`, `drip`, and ERC-20 transfers/approvals also remain available.
+- Deposit cancellations stay available so depositors can always exit: `requestDepositCancellation` and `processPendingDepositCancellations` work while paused. `claim`, `take`, `drip`, `setAccountStatus`, and ERC-20 transfers/approvals also remain available.
 - `impair` can only be called while paused.
 
-### 9. Savings Vault Assumptions
+### 9. Account Statuses
+
+Every address has an `AccountStatus` stored in `accountStatusOf` (defaulting to `NONE`), which `OPERATOR_ROLE` can update for any address via `setAccountStatus(account, status)` (emitting `AccountStatusSet`):
+
+- **`NONE`** (default): Cannot call `request*` functions (`requestDeposit`, `requestDepositCancellation`, `requestRedeem`). Non-`FROZEN`, so it can send/receive `spPrime` tokens and call/receive `claim`. When its pending cancellations or redemptions are processed, assets are redeemed to the vault and credited to `claimableAssetsOf` instead of sent directly. `OPERATOR_ROLE` can call `requestDepositCancellation` on its behalf.
+- **`REGISTERED`**: Can call `request*` functions, send/receive `spPrime` tokens, call/receive `claim`, and receive direct asset payouts when cancellations or redemptions are processed.
+- **`FROZEN`**: Blocked from calling `request*` functions, sending/receiving/executing `spPrime` token transfers (`transfer`, `transferFrom`), and calling/receiving `claim`. When its pending cancellations or redemptions are processed, assets are redeemed to the vault and credited to `claimableAssetsOf` (where they remain non-claimable while `FROZEN`). `OPERATOR_ROLE` can call `requestDepositCancellation` on its behalf.
+
+### 10. Savings Vault Assumptions
 
 The vault is designed for Spark Vault V2 savings vaults (e.g., `spUSDC`) and relies on the following:
 
@@ -122,14 +127,15 @@ The vault is designed for Spark Vault V2 savings vaults (e.g., `spUSDC`) and rel
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **`DEFAULT_ADMIN_ROLE`**     | `setMaxRedeemFeeRate`, `setMinDeposit`, `setMinDepositCancellation`, `setMinRedeem`, `setVSRBounds`, `upgradeToAndCall` (`_authorizeUpgrade`) | Governs vault parameters, bounds, and contract upgrades.                                                                              |
 | **`LOSS_MANAGER_ROLE`**      | `impair`                                                                                                                                      | Writes down `totalAssets` (and by extension `chi`) to realize a loss (only while paused). Cannot increase `chi`.                      |
-| **`OPERATOR_ROLE`**          | `setCapacity`, `setVSR`                                                                                                                       | Sets the deposit capacity and the Vault Savings Rate within configured bounds (`[minVSR, maxVSR]`).                                   |
-| **`OPERATOR_ROLE`**          | `processPendingDeposits`, `processPendingDepositCancellations`, `processPendingRedeems`                                                       | Settles the deposit, deposit-cancellation, and redeem queues (deposits and redeems only while unpaused).                              |
+| **`OPERATOR_ROLE`**          | `setAccountStatus`, `setCapacity`, `setVSR`                                                                                                   | Sets account statuses (`NONE`, `REGISTERED`, `FROZEN`), deposit capacity, and the Vault Savings Rate within configured bounds.        |
+| **`OPERATOR_ROLE`**          | `processPendingDeposits`, `processPendingDepositCancellations`, `processPendingRedeems`, `requestDepositCancellation` (non-`REGISTERED` owner) | Settles the request queues (deposits and redeems only while unpaused) and cancels pending deposits for non-`REGISTERED` owners.       |
 | **`TAKER_ROLE`**             | `take`                                                                                                                                        | Withdraws any savings shares held by the vault, including those backing pending deposits and cancellations, for portfolio allocation. |
 | **`REDEEM_FEE_SETTER_ROLE`** | `setRedeemFeeRate`                                                                                                                            | Configures the redemption fee rate (≤ `maxRedeemFeeRate`).                                                                            |
 | **`PAUSER_ROLE`**            | `pause`                                                                                                                                       | Emergency pause of deposit/redeem requests and their processing (deposit cancellations stay available).                               |
 | **`UNPAUSER_ROLE`**          | `unpause`                                                                                                                                     | Unpause of requests and queue processing.                                                                                             |
-| **Request owner**            | `requestDepositCancellation`, `updateDepositRecipient`, `updateDepositCancellationRecipient`, `updateRedeemRecipient`                         | Only the `owner` of a request can cancel it or change its recipient.                                                                  |
-| **Public / Permissionless**  | `requestDeposit`, `requestRedeem`, `claim`, `drip`, ERC-20 (`approve`, `transfer`, `transferFrom`), `permit`, view functions                  | Standard user interactions, rate accrual, and claiming assets owed to recipients whose requests failed at process-time.               |
+| **`REGISTERED` accounts**    | `requestDeposit`, `requestRedeem`, `requestDepositCancellation` (as request `owner`)                                                          | Only `REGISTERED` accounts can create deposit or redeem requests, or cancel their own deposit requests.                               |
+| **Non-`FROZEN` accounts**    | `claim`, ERC-20 (`transfer`, `transferFrom`)                                                                                                  | Both `NONE` and `REGISTERED` accounts can send/receive `spPrime` tokens and claim assets (`FROZEN` accounts are blocked).             |
+| **Public / Permissionless**  | `approve`, `permit`, `drip`, view functions                                                                                                   | Token approvals, rate accrual, and read-only queries.                                                                                 |
 
 `AccessControlEnumerable` is used, so role members can be enumerated on-chain.
 
