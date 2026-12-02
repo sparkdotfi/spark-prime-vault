@@ -352,6 +352,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /// @notice Thrown when taking more savings shares than the vault holds.
     error InsufficientShares();
 
+    /// @notice Thrown when an address is either zero or the vault itself.
+    error InvalidAddress();
+
     /**
      * @notice Thrown when a request ID is past the end of the queue or, in the single-request
      *         getters, before the first unprocessed pending request.

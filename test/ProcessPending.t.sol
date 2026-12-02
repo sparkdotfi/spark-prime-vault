@@ -7,7 +7,7 @@ import { ISparkPrimeVault } from "../src/ISparkPrimeVault.sol";
 
 import { TestBase, ISparkVaultLike } from "./TestBase.t.sol";
 
-abstract contract SparkPrimeVaultTests is TestBase {
+abstract contract ProcessPendingTests is TestBase {
 
     function setUp() public override virtual {
         super.setUp();
@@ -19,7 +19,7 @@ abstract contract SparkPrimeVaultTests is TestBase {
 
 }
 
-contract ProcessPendingDepositsTests is SparkPrimeVaultTests {
+contract ProcessPendingDepositsTests is ProcessPendingTests {
 
     address internal ali = makeAddr("ali");
     address internal bob = makeAddr("bob");
@@ -147,6 +147,20 @@ contract ProcessPendingDepositsTests is SparkPrimeVaultTests {
         _pause();
 
         vm.expectRevert(ISparkPrimeVault.IsPaused.selector);
+        vm.prank(operator);
+        spPrime.processPendingDeposits(type(uint256).max, type(uint256).max);
+    }
+
+    function test_processPendingDeposits_accountNotRegistered() external {
+        _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.NONE);
+
+        vm.expectRevert(ISparkPrimeVault.AccountNotRegistered.selector);
+        vm.prank(operator);
+        spPrime.processPendingDeposits(type(uint256).max, type(uint256).max);
+
+        _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountNotRegistered.selector);
         vm.prank(operator);
         spPrime.processPendingDeposits(type(uint256).max, type(uint256).max);
     }
@@ -554,7 +568,7 @@ contract ProcessPendingDepositsTests is SparkPrimeVaultTests {
 
 }
 
-contract ProcessPendingDepositsCancellationsTests is SparkPrimeVaultTests {
+contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
     address internal ali = makeAddr("ali");
     address internal bob = makeAddr("bob");
@@ -1403,7 +1417,7 @@ contract ProcessPendingDepositsCancellationsTests is SparkPrimeVaultTests {
 
 }
 
-contract ProcessPendingRedeemsTests is SparkPrimeVaultTests {
+contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
     address internal ali = makeAddr("ali");
     address internal bob = makeAddr("bob");

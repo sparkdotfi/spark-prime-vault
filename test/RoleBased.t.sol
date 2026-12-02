@@ -254,6 +254,16 @@ contract RoleBasedTests is TestBase {
         spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
     }
 
+    function test_setAccountStatus_invalidAddress() external {
+        vm.expectRevert(ISparkPrimeVault.InvalidAddress.selector);
+        vm.prank(operator);
+        spPrime.setAccountStatus(address(0), ISparkPrimeVault.AccountStatus.REGISTERED);
+
+        vm.expectRevert(ISparkPrimeVault.InvalidAddress.selector);
+        vm.prank(operator);
+        spPrime.setAccountStatus(address(spPrime), ISparkPrimeVault.AccountStatus.REGISTERED);
+    }
+
     function test_setAccountStatus() external {
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.AccountStatusSet(

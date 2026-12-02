@@ -287,6 +287,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         override
         onlyRole(OPERATOR_ROLE)
     {
+        require(account_ != address(0) && account_ != address(this), InvalidAddress());
+
         emit AccountStatusSet(msg.sender, account_, accountStatusOf[account_] = status_);
     }
 
@@ -873,6 +875,12 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
             if (savingsShares_ == 0) continue;  // Cancelled
 
+            address owner_ = request_.owner;
+
+            // Prevent processing/minting for unregistered accounts and force the operator to
+            // request a deposit cancellation instead.
+            require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
+
             // Allow processing cancelled deposits while `remaining_ == 0`.
             if (remaining_ == 0) break;
 
@@ -885,8 +893,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             pendingDepositSavingsShares -= savingsShares_;
             request_.shares             -= savingsShares_;
             remaining_                  -= savingsShares_;
-
-            address owner_ = request_.owner;
 
             _mint(owner_, shares_);
 
