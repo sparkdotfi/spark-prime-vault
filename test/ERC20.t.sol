@@ -14,12 +14,14 @@ import { SparkPrimeVault } from "../src/SparkPrimeVault.sol";
 contract ERC20Tests is TokenFuzzChecks {
 
     bytes32 internal OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
+    bytes32 internal WARDEN_ROLE   = keccak256("WARDEN_ROLE");
 
     address internal admin    = makeAddr("admin");
     address internal alice    = makeAddr("alice");
     address internal bob      = makeAddr("bob");
     address internal operator = makeAddr("operator");
     address internal spender  = makeAddr("spender");
+    address internal warden   = makeAddr("warden");
 
     SparkPrimeVault internal spPrime;
 
@@ -38,6 +40,7 @@ contract ERC20Tests is TokenFuzzChecks {
 
         vm.startPrank(admin);
         spPrime.grantRole(OPERATOR_ROLE, operator);
+        spPrime.grantRole(WARDEN_ROLE,   warden);
         spPrime.setVSRBounds(1e27, spPrime.MAX_VSR());
         vm.stopPrank();
     }
@@ -111,7 +114,7 @@ contract ERC20Tests is TokenFuzzChecks {
     }
 
     function _setAccountStatus(address account, ISparkPrimeVault.AccountStatus status) internal {
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(account, status);
     }
 

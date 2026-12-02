@@ -86,6 +86,7 @@ abstract contract TestBase is Test {
     address internal redeemFeeSetter = makeAddr("redeemFeeSetter");
     address internal taker           = makeAddr("taker");
     address internal unpauser        = makeAddr("unpauser");
+    address internal warden          = makeAddr("warden");
 
     bytes32 internal DEFAULT_ADMIN_ROLE     = 0x00;
     bytes32 internal LOSS_MANAGER_ROLE      = keccak256("LOSS_MANAGER_ROLE");
@@ -94,6 +95,7 @@ abstract contract TestBase is Test {
     bytes32 internal REDEEM_FEE_SETTER_ROLE = keccak256("REDEEM_FEE_SETTER_ROLE");
     bytes32 internal TAKER_ROLE             = keccak256("TAKER_ROLE");
     bytes32 internal UNPAUSER_ROLE          = keccak256("UNPAUSER_ROLE");
+    bytes32 internal WARDEN_ROLE            = keccak256("WARDEN_ROLE");
 
     IERC20Like      internal usdc   = IERC20Like(Ethereum.USDC);
     ISparkVaultLike internal spUSDC = ISparkVaultLike(Ethereum.SPARK_VAULT_V2_SPUSDC);
@@ -131,6 +133,7 @@ abstract contract TestBase is Test {
         spPrime.grantRole(REDEEM_FEE_SETTER_ROLE, redeemFeeSetter);
         spPrime.grantRole(TAKER_ROLE,             taker);
         spPrime.grantRole(UNPAUSER_ROLE,          unpauser);
+        spPrime.grantRole(WARDEN_ROLE,            warden);
 
         spPrime.setVSRBounds(RAY, spPrime.MAX_VSR());
 
@@ -180,6 +183,7 @@ abstract contract TestBase is Test {
         vm.label(address(taker),           "taker");
         vm.label(address(unpauser),        "unpauser");
         vm.label(address(usdc),            "usdc");
+        vm.label(address(warden),          "warden");
     }
 
     function _getBlock() internal pure returns (uint256) {
@@ -201,7 +205,7 @@ abstract contract TestBase is Test {
     }
 
     function _setAccountStatus(address account, ISparkPrimeVault.AccountStatus status) internal {
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(account, status);
     }
 

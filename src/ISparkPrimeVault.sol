@@ -282,6 +282,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     );
 
     /**
+     * @notice Emitted when a registration is requested.
+     * @param  account The address that requested registration
+     */
+    event RegistrationRequest(address indexed account);
+
+    /**
      * @notice Emitted when savings shares are withdrawn from the vault by accounts with
      *         `TAKER_ROLE`.
      * @param  caller The address that withdrew the savings shares
@@ -541,7 +547,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Sets the status of `account_`.
-     * @dev    This function can only be called by accounts with `OPERATOR_ROLE`.
+     * @dev    This function can only be called by accounts with `WARDEN_ROLE`.
      *         Any address can be set to `NONE`, `REGISTERED`, or `FROZEN`.
      * @param  account_ The address whose status is being updated
      * @param  status_  The new status for `account_`
@@ -784,6 +790,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /// @notice Returns the identifier of the role that can unpause the vault.
     function UNPAUSER_ROLE() external view returns (bytes32);
+
+    /// @notice Returns the identifier of the role that can manage account statuses.
+    function WARDEN_ROLE() external view returns (bytes32);
 
     /// @notice Returns the precision multiplier representing 1.0 (1e18).
     function WAD() external view returns (uint256);

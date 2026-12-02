@@ -7,6 +7,19 @@ import { TestBase, ISparkVaultLike } from "./TestBase.t.sol";
 
 import { ISparkPrimeVault } from "../src/ISparkPrimeVault.sol";
 
+contract RequestRegistrationTests is TestBase {
+
+    function test_requestRegistration() external {
+        address user = makeAddr("user");
+
+        emit ISparkPrimeVault.RegistrationRequest(user);
+
+        vm.prank(user);
+        spPrime.requestRegistration();
+    }
+
+}
+
 abstract contract RequestsTests is TestBase {
 
     uint16 internal constant REFERRAL = type(uint16).max;

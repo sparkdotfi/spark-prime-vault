@@ -93,6 +93,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     bytes32 public constant override REDEEM_FEE_SETTER_ROLE = keccak256("REDEEM_FEE_SETTER_ROLE");
     bytes32 public constant override TAKER_ROLE             = keccak256("TAKER_ROLE");
     bytes32 public constant override UNPAUSER_ROLE          = keccak256("UNPAUSER_ROLE");
+    bytes32 public constant override WARDEN_ROLE            = keccak256("WARDEN_ROLE");
 
     bytes32 public constant override PERMIT_TYPEHASH = keccak256(
         "Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)"
@@ -279,13 +280,13 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     }
 
     /**********************************************************************************************/
-    /*** Operator external functions                                                            ***/
+    /*** Warden external functions                                                              ***/
     /**********************************************************************************************/
 
     function setAccountStatus(address account_, AccountStatus status_)
         external
         override
-        onlyRole(OPERATOR_ROLE)
+        onlyRole(WARDEN_ROLE)
     {
         require(account_ != address(0) && account_ != address(this), InvalidAddress());
 
@@ -366,6 +367,10 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /**********************************************************************************************/
     /*** Request functions                                                                      ***/
     /**********************************************************************************************/
+
+    function requestRegistration() external {
+        emit RegistrationRequest(msg.sender);
+    }
 
     function requestDeposit(uint256 assets_, uint16 referral_)
         external

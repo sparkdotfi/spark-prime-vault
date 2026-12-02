@@ -248,31 +248,31 @@ contract RoleBasedTests is TestBase {
     /*** setAccountStatus tests                                                                 ***/
     /**********************************************************************************************/
 
-    function test_setAccountStatus_notOperator() external {
-        vm.expectRevert(_notAuthorized(unauthorized, OPERATOR_ROLE));
+    function test_setAccountStatus_notWarden() external {
+        vm.expectRevert(_notAuthorized(unauthorized, WARDEN_ROLE));
         vm.prank(unauthorized);
         spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
     }
 
     function test_setAccountStatus_invalidAddress() external {
         vm.expectRevert(ISparkPrimeVault.InvalidAddress.selector);
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(address(0), ISparkPrimeVault.AccountStatus.REGISTERED);
 
         vm.expectRevert(ISparkPrimeVault.InvalidAddress.selector);
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(address(spPrime), ISparkPrimeVault.AccountStatus.REGISTERED);
     }
 
     function test_setAccountStatus() external {
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.AccountStatusSet(
-            operator,
+            warden,
             user,
             ISparkPrimeVault.AccountStatus.NONE
         );
 
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
 
         assertEq(
@@ -282,12 +282,12 @@ contract RoleBasedTests is TestBase {
 
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.AccountStatusSet(
-            operator,
+            warden,
             user,
             ISparkPrimeVault.AccountStatus.REGISTERED
         );
 
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
 
         assertEq(
@@ -297,12 +297,12 @@ contract RoleBasedTests is TestBase {
 
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.AccountStatusSet(
-            operator,
+            warden,
             user,
             ISparkPrimeVault.AccountStatus.FROZEN
         );
 
-        vm.prank(operator);
+        vm.prank(warden);
         spPrime.setAccountStatus(user, ISparkPrimeVault.AccountStatus.FROZEN);
 
         assertEq(
