@@ -573,13 +573,13 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
     address internal ali = makeAddr("ali");
     address internal bob = makeAddr("bob");
     address internal cam = makeAddr("cam");
-    address internal dan = makeAddr("dan");
 
     AccountBalances internal aliBalances;
     AccountBalances internal bobBalances;
     AccountBalances internal camBalances;
-    AccountBalances internal danBalances;
     AccountBalances internal vaultBalances;
+
+    mapping(address => mapping(uint256 => bool)) internal amountToBeProcessed;
 
     function setUp() public override {
         super.setUp();
@@ -587,34 +587,32 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vm.label(ali, "ali");
         vm.label(bob, "bob");
         vm.label(cam, "cam");
-        vm.label(dan, "dan");
 
         _setAccountStatus(ali, ISparkPrimeVault.AccountStatus.REGISTERED);
         _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.REGISTERED);
         _setAccountStatus(cam, ISparkPrimeVault.AccountStatus.REGISTERED);
-        _setAccountStatus(dan, ISparkPrimeVault.AccountStatus.REGISTERED);
 
         _setCapacity(0);
 
         _requestDeposit(ali, 100_000e6);
         _requestDeposit(bob, 200_000e6);
         _requestDeposit(cam, 300_000e6);
-        _requestDeposit(dan, 400_000e6);
+        _requestDeposit(ali, 400_000e6);
         _requestDeposit(bob, 500_000e6);
         _requestDeposit(cam, 600_000e6);
         _requestDeposit(ali, 700_000e6);
-        _requestDeposit(dan, 800_000e6);
+        _requestDeposit(bob, 800_000e6);
         _requestDeposit(cam, 900_000e6);
         _requestDeposit(ali, 1_000_000e6);
 
         _requestDepositCancellation(ali, 0, spUSDC.convertToShares(100_000e6));  // Will fail
         _requestDepositCancellation(bob, 1, spUSDC.convertToShares(200_000e6));
         _requestDepositCancellation(cam, 2, spUSDC.convertToShares(300_000e6));
-        _requestDepositCancellation(dan, 3, spUSDC.convertToShares(400_000e6));  // Will fail
+        _requestDepositCancellation(ali, 3, spUSDC.convertToShares(400_000e6));  // Will fail
         _requestDepositCancellation(bob, 4, spUSDC.convertToShares(500_000e6));  // Will fail
         _requestDepositCancellation(cam, 5, spUSDC.convertToShares(600_000e6));
         _requestDepositCancellation(ali, 6, spUSDC.convertToShares(700_000e6));  // Will fail
-        _requestDepositCancellation(dan, 7, spUSDC.convertToShares(800_000e6));  // Will fail
+        _requestDepositCancellation(bob, 7, spUSDC.convertToShares(800_000e6));  // Will fail
         _requestDepositCancellation(cam, 8, spUSDC.convertToShares(900_000e6));
         _requestDepositCancellation(ali, 9, spUSDC.convertToShares(1_000_000e6));
 
@@ -659,14 +657,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             claimableAssetsOf : 0
         });
 
-        danBalances = AccountBalances({
-            account           : dan,
-            assets            : 0,
-            shareValue        : 0,
-            savingsShareValue : 0,
-            claimableAssetsOf : 0
-        });
-
         vaultBalances = AccountBalances({
             account           : address(spPrime),
             assets            : 0,
@@ -680,7 +670,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 10; i++) {
@@ -690,11 +679,11 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertDepositCancellationRequest(0, ali, 100_000e6 - 1);
         _assertDepositCancellationRequest(1, bob, 200_000e6 - 1);
         _assertDepositCancellationRequest(2, cam, 300_000e6 - 1);
-        _assertDepositCancellationRequest(3, dan, 400_000e6 - 1);
+        _assertDepositCancellationRequest(3, ali, 400_000e6 - 1);
         _assertDepositCancellationRequest(4, bob, 500_000e6 - 1);
         _assertDepositCancellationRequest(5, cam, 600_000e6 - 1);
         _assertDepositCancellationRequest(6, ali, 700_000e6 - 1);
-        _assertDepositCancellationRequest(7, dan, 800_000e6 - 1);
+        _assertDepositCancellationRequest(7, bob, 800_000e6 - 1);
         _assertDepositCancellationRequest(8, cam, 900_000e6 - 1);
         _assertDepositCancellationRequest(9, ali, 1_000_000e6 - 1);
     }
@@ -763,7 +752,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         vm.expectRevert(ISparkPrimeVault.InvalidRequestId.selector);
@@ -782,7 +770,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
         vm.mockCallRevert(
             address(spUSDC),
-            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(400_000e6), dan, address(spPrime)),
+            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(400_000e6), ali, address(spPrime)),
             ""
         );
 
@@ -800,7 +788,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
         vm.mockCallRevert(
             address(spUSDC),
-            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(800_000e6), dan, address(spPrime)),
+            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(800_000e6), bob, address(spPrime)),
             ""
         );
     }
@@ -832,10 +820,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         // Deposit Request 3
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 1);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellation(3, dan, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
+        emit ISparkPrimeVault.DepositCancellation(3, ali, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
 
         // Deposit Request 4
 
@@ -861,10 +849,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         // Deposit Request 7
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 800_000e6 - 1);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(bob, 800_000e6 - 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellation(7, dan, spUSDC.convertToShares(800_000e6), 800_000e6 - 1);
+        emit ISparkPrimeVault.DepositCancellation(7, bob, spUSDC.convertToShares(800_000e6), 800_000e6 - 1);
 
         // Deposit Request 8
 
@@ -889,14 +877,12 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.depositCancellationRequests.processedCount    = 10;
 
         aliBalances.assets            += 1_000_000e6 - 1;
-        aliBalances.claimableAssetsOf += 100_000e6 + 700_000e6 - 2;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 + 700_000e6 - 3;
 
         bobBalances.assets            += 200_000e6 - 1;
-        bobBalances.claimableAssetsOf += 500_000e6 - 1;
+        bobBalances.claimableAssetsOf += 500_000e6 + 800_000e6 - 2;
 
         camBalances.assets += 300_000e6 + 600_000e6 + 900_000e6 - 3;
-
-        danBalances.claimableAssetsOf += 400_000e6 + 800_000e6 - 2;
 
         vaultBalances.assets            += totalClaimable - 5;
         vaultBalances.savingsShareValue  = 0;
@@ -905,7 +891,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 10; i++) {
@@ -943,10 +928,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         // Deposit Request 3
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 1);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellation(3, dan, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
+        emit ISparkPrimeVault.DepositCancellation(3, ali, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
 
         // Deposit Request 4
 
@@ -974,14 +959,12 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.depositCancellationRequests.length            = 4;
         vaultState.depositCancellationRequests.processedCount    = 6;
 
-        aliBalances.claimableAssetsOf += 100_000e6 - 1;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 2;
 
         bobBalances.assets            += 200_000e6 - 1;
         bobBalances.claimableAssetsOf += 500_000e6 - 1;
 
         camBalances.assets += 300_000e6 + 600_000e6 - 2;
-
-        danBalances.claimableAssetsOf += 400_000e6 - 1;
 
         vaultBalances.assets            += totalClaimable - 3;
         vaultBalances.savingsShareValue -= assetsWithdrawn - 2;
@@ -990,7 +973,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 6; i++) {
@@ -999,7 +981,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         }
 
         _assertDepositCancellationRequest(6, ali, 700_000e6 - 1);
-        _assertDepositCancellationRequest(7, dan, 800_000e6 - 1);
+        _assertDepositCancellationRequest(7, bob, 800_000e6 - 1);
         _assertDepositCancellationRequest(8, cam, 900_000e6 - 1);
         _assertDepositCancellationRequest(9, ali, 1_000_000e6 - 1);
     }
@@ -1033,10 +1015,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         // Deposit Request 3
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 1);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellation(3, dan, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
+        emit ISparkPrimeVault.DepositCancellation(3, ali, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
 
         // Deposit Request 4
 
@@ -1064,14 +1046,12 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.depositCancellationRequests.length            = 5;
         vaultState.depositCancellationRequests.processedCount    = 5;
 
-        aliBalances.claimableAssetsOf += 100_000e6 - 1;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 2;
 
         bobBalances.assets            += 200_000e6 - 1;
         bobBalances.claimableAssetsOf += 500_000e6 - 1;
 
         camBalances.assets += 300_000e6 + 500_000e6;
-
-        danBalances.claimableAssetsOf += 400_000e6 - 1;
 
         vaultBalances.assets            += totalClaimable - 3;
         vaultBalances.savingsShareValue -= assetsWithdrawn;
@@ -1080,7 +1060,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 5; i++) {
@@ -1090,7 +1069,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
         _assertDepositCancellationRequest(5, cam, 100_000e6 - 2);
         _assertDepositCancellationRequest(6, ali, 700_000e6 - 1);
-        _assertDepositCancellationRequest(7, dan, 800_000e6 - 1);
+        _assertDepositCancellationRequest(7, bob, 800_000e6 - 1);
         _assertDepositCancellationRequest(8, cam, 900_000e6 - 1);
         _assertDepositCancellationRequest(9, ali, 1_000_000e6 - 1);
     }
@@ -1124,10 +1103,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         // Deposit Request 3
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 1);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellation(3, dan, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
+        emit ISparkPrimeVault.DepositCancellation(3, ali, spUSDC.convertToShares(400_000e6), 400_000e6 - 1);
 
         // Deposit Request 4
 
@@ -1155,14 +1134,12 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.depositCancellationRequests.length             = 5;
         vaultState.depositCancellationRequests.processedCount     = 5;
 
-        aliBalances.claimableAssetsOf += 100_000e6 - 1;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 2;
 
         bobBalances.assets            += 200_000e6 - 1;
         bobBalances.claimableAssetsOf += 500_000e6 - 1;
 
         camBalances.assets += 300_000e6 + 500_000e6;
-
-        danBalances.claimableAssetsOf += 400_000e6 - 1;
 
         vaultBalances.assets            += totalClaimable - 3;
         vaultBalances.savingsShareValue -= assetsWithdrawn;
@@ -1171,7 +1148,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 5; i++) {
@@ -1181,7 +1157,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
         _assertDepositCancellationRequest(5, cam, 100_000e6 - 2);  // Partial fill
         _assertDepositCancellationRequest(6, ali, 700_000e6 - 1);
-        _assertDepositCancellationRequest(7, dan, 800_000e6 - 1);
+        _assertDepositCancellationRequest(7, bob, 800_000e6 - 1);
         _assertDepositCancellationRequest(8, cam, 900_000e6 - 1);
         _assertDepositCancellationRequest(9, ali, 1_000_000e6 - 1);
 
@@ -1204,10 +1180,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         // Deposit Request 7
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 800_000e6 - 1);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(bob, 800_000e6 - 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellation(7, dan, spUSDC.convertToShares(800_000e6), 800_000e6 - 1);
+        emit ISparkPrimeVault.DepositCancellation(7, bob, spUSDC.convertToShares(800_000e6), 800_000e6 - 1);
 
         // Deposit Request 8
 
@@ -1234,9 +1210,9 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         aliBalances.assets            += 1_000_000e6 - 1;
         aliBalances.claimableAssetsOf += 700_000e6 - 1;
 
-        camBalances.assets += 100_000e6 + 900_000e6 - 3;
+        bobBalances.claimableAssetsOf += 800_000e6 - 1;
 
-        danBalances.claimableAssetsOf += 800_000e6 - 1;
+        camBalances.assets += 100_000e6 + 900_000e6 - 3;
 
         vaultBalances.assets            += totalClaimable - 2;
         vaultBalances.savingsShareValue  = 0;
@@ -1245,7 +1221,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 10; i++) {
@@ -1275,6 +1250,12 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         );
     }
 
+    function _assumeUniqueAmount(address recipient, uint256 savingsShares) internal {
+        vm.assume(!amountToBeProcessed[recipient][savingsShares]);
+
+        amountToBeProcessed[recipient][savingsShares] = true;
+    }
+
     function testFuzz_processPendingDepositCancellations(uint256 maxSavingsShareValue, uint256 maxRequests) external {
         maxSavingsShareValue = _bound(maxSavingsShareValue, 0, 2 * vaultState.depositCancellationRequests.pendingShareValue);
         maxRequests          = _bound(maxRequests,          0, 2 * vaultState.depositCancellationRequests.length);
@@ -1288,6 +1269,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 0) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(100_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
+                _assumeUniqueAmount(ali, savingsShares);
                 _mockRedeemRevert(savingsShares, ali);
 
                 aliBalances.claimableAssetsOf += assets;
@@ -1300,6 +1282,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 1) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(200_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
+                _assumeUniqueAmount(bob, savingsShares);
+
                 bobBalances.assets     += assets;
                 savingsSharesWithdrawn += savingsShares;
 
@@ -1308,6 +1292,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
             if (i == 2) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(300_000e6, maxSavingsShares, savingsSharesWithdrawn);
+
+                _assumeUniqueAmount(cam, savingsShares);
 
                 camBalances.assets     += assets;
                 savingsSharesWithdrawn += savingsShares;
@@ -1318,9 +1304,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 3) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(400_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
-                _mockRedeemRevert(savingsShares, dan);
+                _assumeUniqueAmount(ali, savingsShares);
+                _mockRedeemRevert(savingsShares, ali);
 
-                danBalances.claimableAssetsOf += assets;
+                aliBalances.claimableAssetsOf += assets;
                 totalClaimable                += assets;
                 savingsSharesWithdrawn        += savingsShares;
 
@@ -1330,6 +1317,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 4) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(500_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
+                _assumeUniqueAmount(bob, savingsShares);
                 _mockRedeemRevert(savingsShares, bob);
 
                 bobBalances.claimableAssetsOf += assets;
@@ -1342,6 +1330,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 5) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(600_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
+                _assumeUniqueAmount(cam, savingsShares);
+
                 camBalances.assets     += assets;
                 savingsSharesWithdrawn += savingsShares;
 
@@ -1351,6 +1341,7 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 6) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(700_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
+                _assumeUniqueAmount(ali, savingsShares);
                 _mockRedeemRevert(savingsShares, ali);
 
                 aliBalances.claimableAssetsOf += assets;
@@ -1363,9 +1354,10 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 7) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(800_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
-                _mockRedeemRevert(savingsShares, dan);
+                _assumeUniqueAmount(bob, savingsShares);
+                _mockRedeemRevert(savingsShares, bob);
 
-                danBalances.claimableAssetsOf += assets;
+                bobBalances.claimableAssetsOf += assets;
                 totalClaimable                += assets;
                 savingsSharesWithdrawn        += savingsShares;
 
@@ -1374,6 +1366,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
             if (i == 8) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(900_000e6, maxSavingsShares, savingsSharesWithdrawn);
+
+                _assumeUniqueAmount(cam, savingsShares);
 
                 camBalances.assets     += assets;
                 savingsSharesWithdrawn += savingsShares;
@@ -1384,11 +1378,14 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
             if (i == 9) {
                 ( uint256 savingsShares, uint256 assets, bool isPartial ) = _getMaxCancellableAmount(1_000_000e6, maxSavingsShares, savingsSharesWithdrawn);
 
+                _assumeUniqueAmount(ali, savingsShares);
+
                 aliBalances.assets     += assets;
                 savingsSharesWithdrawn += savingsShares;
 
                 if (isPartial) break;
             }
+
             --vaultState.depositCancellationRequests.length;
             ++vaultState.depositCancellationRequests.processedCount;
 
@@ -1411,7 +1408,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances,   10);
         _assertAccountBalances(bobBalances,   10);
         _assertAccountBalances(camBalances,   10);
-        _assertAccountBalances(danBalances,   10);
         _assertAccountBalances(vaultBalances, 10);
     }
 
@@ -1422,13 +1418,13 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
     address internal ali = makeAddr("ali");
     address internal bob = makeAddr("bob");
     address internal cam = makeAddr("cam");
-    address internal dan = makeAddr("dan");
 
     AccountBalances internal aliBalances;
     AccountBalances internal bobBalances;
     AccountBalances internal camBalances;
-    AccountBalances internal danBalances;
     AccountBalances internal vaultBalances;
+
+    mapping(address => mapping(uint256 => bool)) internal amountToBeProcessed;
 
     function setUp() public override {
         super.setUp();
@@ -1436,28 +1432,25 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vm.label(ali, "ali");
         vm.label(bob, "bob");
         vm.label(cam, "cam");
-        vm.label(dan, "dan");
 
         _setAccountStatus(ali, ISparkPrimeVault.AccountStatus.REGISTERED);
         _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.REGISTERED);
         _setAccountStatus(cam, ISparkPrimeVault.AccountStatus.REGISTERED);
-        _setAccountStatus(dan, ISparkPrimeVault.AccountStatus.REGISTERED);
 
         // All deposits will be filled instantly
 
-        _requestDeposit(ali, 100_000e6 + 700_000e6 + 1_000_000e6);
-        _requestDeposit(bob, 200_000e6 + 500_000e6 + 1);
+        _requestDeposit(ali, 100_000e6 + 400_000e6 + 700_000e6 + 1_000_000e6);
+        _requestDeposit(bob, 200_000e6 + 500_000e6 + 800_000e6);
         _requestDeposit(cam, 300_000e6 + 600_000e6 + 900_000e6);
-        _requestDeposit(dan, 400_000e6 + 800_000e6);
 
         _requestRedeem(ali, spPrime.convertToShares(100_000e6));  // Will fail
         _requestRedeem(bob, spPrime.convertToShares(200_000e6));
         _requestRedeem(cam, spPrime.convertToShares(300_000e6));
-        _requestRedeem(dan, spPrime.convertToShares(400_000e6));  // Will fail
+        _requestRedeem(ali, spPrime.convertToShares(400_000e6));  // Will fail
         _requestRedeem(bob, spPrime.convertToShares(500_000e6));  // Will fail
         _requestRedeem(cam, spPrime.convertToShares(600_000e6));
         _requestRedeem(ali, spPrime.convertToShares(700_000e6));  // Will fail
-        _requestRedeem(dan, spPrime.convertToShares(800_000e6));  // Will fail
+        _requestRedeem(bob, spPrime.convertToShares(800_000e6));  // Will fail
         _requestRedeem(cam, spPrime.convertToShares(900_000e6));
         _requestRedeem(ali, spPrime.convertToShares(1_000_000e6));
 
@@ -1467,13 +1460,13 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
         vaultState.rho                     = vm.getBlockTimestamp();
         vaultState.chi                     = 1.049999999999999999961070145e27;
-        vaultState.totalAssets             = depositedAssets - 6;
-        vaultState.availableCapacityValue -= depositedAssets - 6;
+        vaultState.totalAssets             = depositedAssets - 5;
+        vaultState.availableCapacityValue -= depositedAssets - 5;
         vaultState.availableLiquidAssets   = depositedAssets - 800_000e6 - 2;
 
         vaultState.depositRequests.pendingShareValue = 0;
         vaultState.depositRequests.length            = 0;
-        vaultState.depositRequests.processedCount    = 4;
+        vaultState.depositRequests.processedCount    = 3;
 
         vaultState.redeemRequests.pendingShareValue = depositedAssets - 6;
         vaultState.redeemRequests.length            = 10;
@@ -1482,7 +1475,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         aliBalances = AccountBalances({
             account           : ali,
             assets            : 0,
-            shareValue        : 0,
+            shareValue        : 1,
             savingsShareValue : 0,
             claimableAssetsOf : 0
         });
@@ -1503,14 +1496,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             claimableAssetsOf : 0
         });
 
-        danBalances = AccountBalances({
-            account           : dan,
-            assets            : 0,
-            shareValue        : 0,
-            savingsShareValue : 0,
-            claimableAssetsOf : 0
-        });
-
         vaultBalances = AccountBalances({
             account           : address(spPrime),
             assets            : 0,
@@ -1524,7 +1509,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 4; i++) {
@@ -1535,11 +1519,11 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertRedeemRequest(0, ali, 100_000e6 - 1);
         _assertRedeemRequest(1, bob, 200_000e6 - 1);
         _assertRedeemRequest(2, cam, 300_000e6 - 1);
-        _assertRedeemRequest(3, dan, 400_000e6 - 1);
+        _assertRedeemRequest(3, ali, 400_000e6 - 1);
         _assertRedeemRequest(4, bob, 500_000e6 - 1);
         _assertRedeemRequest(5, cam, 600_000e6 - 1);
         _assertRedeemRequest(6, ali, 700_000e6 - 1);
-        _assertRedeemRequest(7, dan, 800_000e6 - 1);
+        _assertRedeemRequest(7, bob, 800_000e6 - 1);
         _assertRedeemRequest(8, cam, 900_000e6 - 1);
         _assertRedeemRequest(9, ali, 1_000_000e6 - 2);
     }
@@ -1604,7 +1588,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         vm.expectRevert(ISparkPrimeVault.InvalidRequestId.selector);
@@ -1623,7 +1606,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
         vm.mockCallRevert(
             address(spUSDC),
-            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(400_000e6) - 1, dan, address(spPrime)),
+            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(400_000e6) - 1, ali, address(spPrime)),
             ""
         );
 
@@ -1641,7 +1624,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
         vm.mockCallRevert(
             address(spUSDC),
-            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(800_000e6) - 1, dan, address(spPrime)),
+            abi.encodeWithSelector(ISparkVaultLike.redeem.selector, spUSDC.convertToShares(800_000e6) - 1, bob, address(spPrime)),
             ""
         );
     }
@@ -1685,10 +1668,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         emit IERC20.Transfer(address(spPrime), address(0), spPrime.convertToShares(400_000e6));
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 2);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 2);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.Redeem(3, dan, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
+        emit ISparkPrimeVault.Redeem(3, ali, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
 
         // Redeem Request 4
 
@@ -1726,10 +1709,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         emit IERC20.Transfer(address(spPrime), address(0), spPrime.convertToShares(800_000e6));
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 800_000e6 - 2);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(bob, 800_000e6 - 2);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.Redeem(7, dan, spPrime.convertToShares(800_000e6), spUSDC.convertToShares(800_000e6) - 1, 800_000e6 - 2);
+        emit ISparkPrimeVault.Redeem(7, bob, spPrime.convertToShares(800_000e6), spUSDC.convertToShares(800_000e6) - 1, 800_000e6 - 2);
 
         // Redeem Request 8
 
@@ -1753,7 +1736,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         uint256 assetsRedeemed = 5_500_000e6 - 800_000e6;
         uint256 totalClaimable = 100_000e6 + 400_000e6 + 500_000e6 + 700_000e6 + 800_000e6;
 
-        vaultState.totalAssets             = 800_000e6 - 13;
+        vaultState.totalAssets             = 800_000e6 - 12;
         vaultState.totalClaimable         += totalClaimable - 10;
         vaultState.availableCapacityValue += assetsRedeemed + 7;
         vaultState.availableLiquidAssets   = 2;
@@ -1763,14 +1746,12 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.redeemRequests.processedCount     = 9;
 
         aliBalances.assets            += 200_000e6 + 10;
-        aliBalances.claimableAssetsOf += 100_000e6 + 700_000e6 - 4;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 + 700_000e6 - 6;
 
-        bobBalances.assets          += 200_000e6 - 2;
-        bobBalances.claimableAssetsOf += 500_000e6 - 2;
+        bobBalances.assets            += 200_000e6 - 2;
+        bobBalances.claimableAssetsOf += 500_000e6 + 800_000e6 - 4;
 
         camBalances.assets += 300_000e6 + 600_000e6 + 900_000e6 - 6;
-
-        danBalances.claimableAssetsOf += 400_000e6 + 800_000e6 - 4;
 
         vaultBalances.assets            += totalClaimable - 10;
         vaultBalances.shareValue        -= assetsRedeemed + 7;
@@ -1780,7 +1761,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 9; i++) {
@@ -1832,10 +1812,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         emit IERC20.Transfer(address(spPrime), address(0), spPrime.convertToShares(400_000e6));
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 2);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 2);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.Redeem(3, dan, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
+        emit ISparkPrimeVault.Redeem(3, ali, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
 
         // Redeem Request 4
 
@@ -1871,14 +1851,12 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.redeemRequests.length             = 4;
         vaultState.redeemRequests.processedCount     = 6;
 
-        aliBalances.claimableAssetsOf += 100_000e6 - 2;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 4;
 
         bobBalances.assets            += 200_000e6 - 2;
         bobBalances.claimableAssetsOf += 500_000e6 - 2;
 
         camBalances.assets += 300_000e6 + 600_000e6 - 4;
-
-        danBalances.claimableAssetsOf += 400_000e6 - 2;
 
         vaultBalances.assets            += totalClaimable - 6;
         vaultBalances.shareValue        -= assetsRedeemed - 2;
@@ -1888,7 +1866,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 6; i++) {
@@ -1897,7 +1874,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         }
 
         _assertRedeemRequest(6, ali, 700_000e6 - 1);
-        _assertRedeemRequest(7, dan, 800_000e6 - 1);
+        _assertRedeemRequest(7, bob, 800_000e6 - 1);
         _assertRedeemRequest(8, cam, 900_000e6 - 1);
         _assertRedeemRequest(9, ali, 1_000_000e6 - 2);
     }
@@ -1943,10 +1920,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         emit IERC20.Transfer(address(spPrime), address(0), spPrime.convertToShares(400_000e6));
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 2);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 2);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.Redeem(3, dan, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
+        emit ISparkPrimeVault.Redeem(3, ali, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
 
         // Redeem Request 4
 
@@ -1982,14 +1959,12 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.redeemRequests.length             = 5;
         vaultState.redeemRequests.processedCount     = 5;
 
-        aliBalances.claimableAssetsOf += 100_000e6 - 2;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 4;
 
         bobBalances.assets            += 200_000e6 - 2;
         bobBalances.claimableAssetsOf += 500_000e6 - 2;
 
         camBalances.assets += 300_000e6 + 500_000e6 - 3;
-
-        danBalances.claimableAssetsOf += 400_000e6 - 2;
 
         vaultBalances.assets            += totalClaimable - 6;
         vaultBalances.shareValue        -= assetsRedeemed - 1;
@@ -1999,7 +1974,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 5; i++) {
@@ -2009,7 +1983,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
         _assertRedeemRequest(5, cam, 100_000e6 - 2);  // 500k out of 600k redeemed
         _assertRedeemRequest(6, ali, 700_000e6 - 1);
-        _assertRedeemRequest(7, dan, 800_000e6 - 1);
+        _assertRedeemRequest(7, bob, 800_000e6 - 1);
         _assertRedeemRequest(8, cam, 900_000e6 - 1);
         _assertRedeemRequest(9, ali, 1_000_000e6 - 2);
     }
@@ -2055,10 +2029,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         emit IERC20.Transfer(address(spPrime), address(0), spPrime.convertToShares(400_000e6));
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 400_000e6 - 2);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(ali, 400_000e6 - 2);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.Redeem(3, dan, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
+        emit ISparkPrimeVault.Redeem(3, ali, spPrime.convertToShares(400_000e6), spUSDC.convertToShares(400_000e6) - 1, 400_000e6 - 2);
 
         // Redeem Request 4
 
@@ -2094,14 +2068,12 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.redeemRequests.length             = 5;
         vaultState.redeemRequests.processedCount     = 5;
 
-        aliBalances.claimableAssetsOf += 100_000e6 - 2;
+        aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 4;
 
         bobBalances.assets            += 200_000e6 - 2;
         bobBalances.claimableAssetsOf += 500_000e6 - 2;
 
         camBalances.assets += 300_000e6 + 500_000e6 - 3;
-
-        danBalances.claimableAssetsOf += 400_000e6 - 2;
 
         vaultBalances.assets            += totalClaimable - 6;
         vaultBalances.shareValue        -= assetsRedeemed - 1;
@@ -2111,7 +2083,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 5; i++) {
@@ -2121,7 +2092,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
         _assertRedeemRequest(5, cam, 100_000e6 - 2);  // Partial fill
         _assertRedeemRequest(6, ali, 700_000e6 - 1);
-        _assertRedeemRequest(7, dan, 800_000e6 - 1);
+        _assertRedeemRequest(7, bob, 800_000e6 - 1);
         _assertRedeemRequest(8, cam, 900_000e6 - 1);
         _assertRedeemRequest(9, ali, 1_000_000e6 - 2);
 
@@ -2153,10 +2124,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         emit IERC20.Transfer(address(spPrime), address(0), spPrime.convertToShares(800_000e6));
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.ClaimableAssetsIncreased(dan, 800_000e6 - 2);
+        emit ISparkPrimeVault.ClaimableAssetsIncreased(bob, 800_000e6 - 2);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.Redeem(7, dan, spPrime.convertToShares(800_000e6), spUSDC.convertToShares(800_000e6) - 1, 800_000e6 - 2);
+        emit ISparkPrimeVault.Redeem(7, bob, spPrime.convertToShares(800_000e6), spUSDC.convertToShares(800_000e6) - 1, 800_000e6 - 2);
 
         // Redeem Request 8
 
@@ -2180,7 +2151,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         assetsRedeemed = 100_000e6 + 700_000e6 + 800_000e6 + 900_000e6 + 200_000e6;  // Remaining ~100k of request 5, then only ~200k of the last 1MM deposit
         totalClaimable = 700_000e6 + 800_000e6;
 
-        vaultState.totalAssets             = 800_000e6 - 15;
+        vaultState.totalAssets             = 800_000e6 - 14;
         vaultState.totalClaimable         += totalClaimable - 4;
         vaultState.availableCapacityValue += assetsRedeemed + 10;
         vaultState.availableLiquidAssets   = 2;
@@ -2192,9 +2163,9 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         aliBalances.assets            += 200_000e6 + 12;
         aliBalances.claimableAssetsOf += 700_000e6 - 2;
 
-        camBalances.assets += 100_000e6 + 900_000e6 - 5;
+        bobBalances.claimableAssetsOf += 800_000e6 - 2;
 
-        danBalances.claimableAssetsOf += 800_000e6 - 2;
+        camBalances.assets += 100_000e6 + 900_000e6 - 5;
 
         vaultBalances.assets            += totalClaimable - 4;
         vaultBalances.shareValue        -= assetsRedeemed + 10;
@@ -2204,7 +2175,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances);
         _assertAccountBalances(bobBalances);
         _assertAccountBalances(camBalances);
-        _assertAccountBalances(danBalances);
         _assertAccountBalances(vaultBalances);
 
         for (uint256 i = 0; i < 9; i++) {
@@ -2237,6 +2207,12 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         );
     }
 
+    function _assumeUniqueAmount(address recipient, uint256 shares) internal {
+        vm.assume(!amountToBeProcessed[recipient][shares]);
+
+        amountToBeProcessed[recipient][shares] = true;
+    }
+
     function testFuzz_processPendingRedeems(uint256 maxShareValue, uint256 maxRequests) external {
         maxShareValue = _bound(maxShareValue, 0, 2 * vaultState.redeemRequests.pendingShareValue);
         maxRequests   = _bound(maxRequests,   0, 2 * vaultState.redeemRequests.length);
@@ -2251,6 +2227,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 0) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(100_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(ali, shares);
                 _mockRedeemRevert(shares, ali);
 
                 aliBalances.claimableAssetsOf += assets;
@@ -2264,6 +2241,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 1) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(200_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(bob, shares);
+
                 bobBalances.assets += assets;
                 sharesRedeemed     += shares;
                 assetsRedeemed     += assets;
@@ -2273,6 +2252,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
             if (i == 2) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(300_000e6, maxShares, sharesRedeemed);
+
+                _assumeUniqueAmount(cam, shares);
 
                 camBalances.assets += assets;
                 sharesRedeemed     += shares;
@@ -2284,9 +2265,9 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 3) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(400_000e6, maxShares, sharesRedeemed);
 
-                _mockRedeemRevert(shares, dan);
+                _mockRedeemRevert(shares, ali);
 
-                danBalances.claimableAssetsOf += assets;
+                aliBalances.claimableAssetsOf += assets;
                 totalClaimable                += assets;
                 sharesRedeemed                += shares;
                 assetsRedeemed                += assets;
@@ -2297,6 +2278,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 4) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(500_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(bob, shares);
                 _mockRedeemRevert(shares, bob);
 
                 bobBalances.claimableAssetsOf += assets;
@@ -2310,6 +2292,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 5) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(600_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(cam, shares);
+
                 camBalances.assets += assets;
                 sharesRedeemed     += shares;
                 assetsRedeemed     += assets;
@@ -2320,6 +2304,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 6) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(700_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(ali, shares);
                 _mockRedeemRevert(shares, ali);
 
                 aliBalances.claimableAssetsOf += assets;
@@ -2333,9 +2318,10 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 7) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(800_000e6, maxShares, sharesRedeemed);
 
-                _mockRedeemRevert(shares, dan);
+                _assumeUniqueAmount(bob, shares);
+                _mockRedeemRevert(shares, bob);
 
-                danBalances.claimableAssetsOf += assets;
+                bobBalances.claimableAssetsOf += assets;
                 totalClaimable                += assets;
                 sharesRedeemed                += shares;
                 assetsRedeemed                += assets;
@@ -2346,12 +2332,15 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 8) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(900_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(cam, shares);
+
                 camBalances.assets += assets;
                 sharesRedeemed     += shares;
                 assetsRedeemed     += assets;
 
                 if (isPartial) break;
             }
+
             if (i == 9) {
                 // Only the last request can run into the vault's liquid assets (800k was taken in
                 // `setUp`), so it can never be entirely fulfilled.
@@ -2359,6 +2348,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
                 uint256 fillable     = maxShares < liquidShares ? maxShares : liquidShares;
 
                 ( uint256 shares, uint256 assets, ) = _getMaxRedeemableAmount(1_000_000e6, fillable, sharesRedeemed);
+
+                _assumeUniqueAmount(ali, shares);
 
                 aliBalances.assets += assets;
                 sharesRedeemed     += shares;
@@ -2392,7 +2383,6 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(aliBalances,   10);
         _assertAccountBalances(bobBalances,   10);
         _assertAccountBalances(camBalances,   10);
-        _assertAccountBalances(danBalances,   10);
         _assertAccountBalances(vaultBalances, 10);
     }
 
