@@ -15,7 +15,7 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.5.1
+                  version: v1.7.1
 
             - name: Build contracts
               run: |
@@ -32,7 +32,7 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.5.1
+                  version: v1.7.1
 
             - name: Run tests
               env:
@@ -49,7 +49,7 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.5.1
+                  version: v1.7.1
 
             - name: Run coverage
               env:
@@ -65,8 +65,9 @@ jobs:
             # defaults to removing branch info.
             - name: Filter directories
               run: |
+                  echo "ignore_errors = inconsistent,unused" > ~/.lcovrc
                   sudo apt update && sudo apt install -y lcov
-                  lcov --remove lcov.info 'test/*' 'script/*' --output-file lcov.info --rc branch_coverage=1 --ignore-errors unused
+                  lcov --remove lcov.info 'test/*' 'script/*' --output-file lcov.info --rc branch_coverage=1
 
             # This step posts a detailed coverage report as a comment and deletes previous comments on
             # each push. The below step is used to fail coverage if the specified coverage threshold is
