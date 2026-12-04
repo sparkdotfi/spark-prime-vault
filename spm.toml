@@ -1,0 +1,23 @@
+[spm]
+version = "0"
+
+[dependencies.forge-std]
+github = "foundry-rs/forge-std"
+commit = "0258fe875e1d8e207c1eb7175e542ea32356773c"
+
+[dependencies.oz]
+github = "openzeppelin/openzeppelin-contracts"
+commit = "cab19933c33c2ad1d4c7a84864a3601dddfd16f3"
+
+[dependencies.oz-upgradeable]
+github = "openzeppelin/openzeppelin-contracts-upgradeable"
+commit = "14f52c54d3a1eefbda3d4071efba24d3c1e07e8a"
+
+[dependencies.spark-address-registry]
+github = "sparkdotfi/spark-address-registry"
+commit = "98091964e0ef9f74bb2b6da3646f8e6d16448588"
+
+[dependencies.token-tests]
+github = "sparkdotfi/token-tests"
+commit = "6ce4c849fdd6b611f68e67d3f9f8d747ba00781e"
+allow_unreleased = true

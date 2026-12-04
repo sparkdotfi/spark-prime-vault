@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import {
-    IAccessControlEnumerable
-} from "../lib/oz/contracts/access/extensions/IAccessControlEnumerable.sol";
+import { IAccessControlEnumerable } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/access/extensions/IAccessControlEnumerable.sol";
 
-import { IERC20Metadata } from "../lib/oz/contracts/token/ERC20/extensions/IERC20Metadata.sol";
-import { IERC20Permit }   from "../lib/oz/contracts/token/ERC20/extensions/IERC20Permit.sol";
+import { IERC20Metadata } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import { IERC20Permit }   from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/token/ERC20/extensions/IERC20Permit.sol";
 
 interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumerable {
 

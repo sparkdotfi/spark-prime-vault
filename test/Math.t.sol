@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import { Test, stdError } from "../lib/forge-std/src/Test.sol";
+import { Test, stdError } from "../lib/github/foundry-rs/forge-std/0258fe875e1d/src/Test.sol";
 
 import { SparkPrimeVault } from "../src/SparkPrimeVault.sol";
 

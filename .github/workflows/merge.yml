@@ -18,7 +18,32 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.7.1
+                  version: v1.10.1
+
+            - name: Download spm
+              uses: actions/download-artifact@v4
+              with:
+                  name: spm-claude-solidity-package-manager-lw3fo6-x86_64-unknown-linux-gnu
+                  repository: sparkdotfi/spm
+                  run-id: 47406271429
+                  github-token: ${{ secrets.GITHUB_TOKEN }} # or a token with actions:read on sparkdotfi/spm
+                  path: ${{ runner.temp }}/spm
+
+            - name: Verify and install spm
+              working-directory: ${{ runner.temp }}/spm
+              run: |
+                  NAME=spm-claude-solidity-package-manager-lw3fo6-x86_64-unknown-linux-gnu
+                  sha256sum -c "$NAME.tar.gz.sha256"
+                  tar -xzf "$NAME.tar.gz"
+                  mkdir -p "$HOME/.local/bin"
+                  install -m 755 "$NAME/spm" "$HOME/.local/bin/spm"
+                  echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+            - name: Check spm
+              run: spm --help | head -3
+
+            - name: Install dependencies
+              run: spm install
 
             - name: Build contracts
               run: |
@@ -35,7 +60,32 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.7.1
+                  version: v1.10.1
+
+            - name: Download spm
+              uses: actions/download-artifact@v4
+              with:
+                  name: spm-claude-solidity-package-manager-lw3fo6-x86_64-unknown-linux-gnu
+                  repository: sparkdotfi/spm
+                  run-id: 47406271429
+                  github-token: ${{ secrets.GITHUB_TOKEN }} # or a token with actions:read on sparkdotfi/spm
+                  path: ${{ runner.temp }}/spm
+
+            - name: Verify and install spm
+              working-directory: ${{ runner.temp }}/spm
+              run: |
+                  NAME=spm-claude-solidity-package-manager-lw3fo6-x86_64-unknown-linux-gnu
+                  sha256sum -c "$NAME.tar.gz.sha256"
+                  tar -xzf "$NAME.tar.gz"
+                  mkdir -p "$HOME/.local/bin"
+                  install -m 755 "$NAME/spm" "$HOME/.local/bin/spm"
+                  echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+            - name: Check spm
+              run: spm --help | head -3
+
+            - name: Install dependencies
+              run: spm install
 
             - name: Run tests
               env:

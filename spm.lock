@@ -1,0 +1,1403 @@
+format = 1
+spm = 0
+forge_resolver = "1.10.1"
+
+[direct.forge-std]
+package = "github/foundry-rs/forge-std@0258fe875e1d8e207c1eb7175e542ea32356773c"
+
+[direct.forge-std.requested]
+github = "foundry-rs/forge-std"
+commit = "0258fe875e1d8e207c1eb7175e542ea32356773c"
+
+[direct.oz]
+package = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3"
+
+[direct.oz.requested]
+github = "openzeppelin/openzeppelin-contracts"
+commit = "cab19933c33c2ad1d4c7a84864a3601dddfd16f3"
+
+[direct.oz-upgradeable]
+package = "github/openzeppelin/openzeppelin-contracts-upgradeable@14f52c54d3a1eefbda3d4071efba24d3c1e07e8a"
+
+[direct.oz-upgradeable.requested]
+github = "openzeppelin/openzeppelin-contracts-upgradeable"
+commit = "14f52c54d3a1eefbda3d4071efba24d3c1e07e8a"
+
+[direct.spark-address-registry]
+package = "github/sparkdotfi/spark-address-registry@98091964e0ef9f74bb2b6da3646f8e6d16448588"
+
+[direct.spark-address-registry.requested]
+github = "sparkdotfi/spark-address-registry"
+commit = "98091964e0ef9f74bb2b6da3646f8e6d16448588"
+
+[direct.token-tests]
+package = "github/sparkdotfi/token-tests@6ce4c849fdd6b611f68e67d3f9f8d747ba00781e"
+
+[direct.token-tests.requested]
+github = "sparkdotfi/token-tests"
+commit = "6ce4c849fdd6b611f68e67d3f9f8d747ba00781e"
+allow_unreleased = true
+
+[[package]]
+id = "github/foundry-rs/forge-std@0258fe875e1d8e207c1eb7175e542ea32356773c"
+pristine = "sha256-80f087d2ead462b1f79d87eb3b9ea4ebeb439693945495ce2aa4e8708a9a3b9f"
+installed = "sha256-80f087d2ead462b1f79d87eb3b9ea4ebeb439693945495ce2aa4e8708a9a3b9f"
+deps = []
+
+[package.imports]
+
+[[package]]
+id = "github/foundry-rs/forge-std@bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef"
+pristine = "sha256-dd8500e2f63d9367d5942c3a040a4938c3da61731c312f0074df9ce2da69ddab"
+installed = "sha256-dd8500e2f63d9367d5942c3a040a4938c3da61731c312f0074df9ce2da69ddab"
+deps = []
+
+[package.imports]
+
+[[package]]
+id = "github/makerdao/dss-interfaces@9bfd7afadd1f8c217ef05850b2555691786286cb"
+pristine = "sha256-32c9bd1c00122cc63b746d476abfe9196a5b7bedc5fc085b551218d612731e63"
+installed = "sha256-32c9bd1c00122cc63b746d476abfe9196a5b7bedc5fc085b551218d612731e63"
+deps = []
+
+[package.imports]
+
+[[package]]
+id = "github/makerdao/dss-test@6d4029dc373d4e2af2404016e0a834e53d976264"
+pristine = "sha256-b0bf14d9152549bf79e99f21d45c2ec4c9eb66924cea02f62922192e9903729b"
+installed = "sha256-d9c1d451442925e683a67d42528393b34bc11b8555e01e246d1e4859f6520f5e"
+deps = [
+    "github/foundry-rs/forge-std@bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef",
+    "github/makerdao/dss-interfaces@9bfd7afadd1f8c217ef05850b2555691786286cb",
+]
+
+[package.imports."src/DssTest.sol"]
+"forge-std/Test.sol" = "github/foundry-rs/forge-std@bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef:src/Test.sol"
+
+[package.imports."src/GodMode.sol"]
+"dss-interfaces/Interfaces.sol" = "github/makerdao/dss-interfaces@9bfd7afadd1f8c217ef05850b2555691786286cb:src/Interfaces.sol"
+"forge-std/Vm.sol" = "github/foundry-rs/forge-std@bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef:src/Vm.sol"
+
+[package.imports."src/MCD.sol"]
+"dss-interfaces/Interfaces.sol" = "github/makerdao/dss-interfaces@9bfd7afadd1f8c217ef05850b2555691786286cb:src/Interfaces.sol"
+
+[package.imports."src/MCDUser.sol"]
+"dss-interfaces/Interfaces.sol" = "github/makerdao/dss-interfaces@9bfd7afadd1f8c217ef05850b2555691786286cb:src/Interfaces.sol"
+
+[package.imports."src/ScriptTools.sol"]
+"dss-interfaces/Interfaces.sol" = "github/makerdao/dss-interfaces@9bfd7afadd1f8c217ef05850b2555691786286cb:src/Interfaces.sol"
+"forge-std/StdJson.sol" = "github/foundry-rs/forge-std@bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef:src/StdJson.sol"
+"forge-std/Vm.sol" = "github/foundry-rs/forge-std@bb4ceea94d6f10eeb5b41dc2391c6c8bf8e734ef:src/Vm.sol"
+
+[[package]]
+id = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3"
+pristine = "sha256-3d1f41130abd3c184697e1610ba4139cfdd3a766491a531f98fc6697f61f751f"
+installed = "sha256-3d1f41130abd3c184697e1610ba4139cfdd3a766491a531f98fc6697f61f751f"
+deps = []
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessControlDefaultAdminRulesHarness.sol"
+import = "../patched/access/extensions/AccessControlDefaultAdminRules.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessControlHarness.sol"
+import = "../patched/access/AccessControl.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessManagedHarness.sol"
+import = "../patched/access/manager/AccessManaged.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessManagedHarness.sol"
+import = "../patched/access/manager/IAccessManager.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessManagerHarness.sol"
+import = "../patched/access/manager/AccessManager.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccountHarness.sol"
+import = "../patched/mocks/account/AccountMock.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccountHarness.sol"
+import = "../patched/utils/cryptography/EIP712.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccountHarness.sol"
+import = "../patched/utils/structs/EnumerableSet.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/DoubleEndedQueueHarness.sol"
+import = "../patched/utils/structs/DoubleEndedQueue.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20FlashMintHarness.sol"
+import = "../patched/token/ERC20/ERC20.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20FlashMintHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20FlashMint.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20FlashMintHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Permit.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20PermitHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Permit.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20WrapperHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Permit.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20WrapperHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Wrapper.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC3156FlashBorrowerHarness.sol"
+import = "../patched/interfaces/IERC3156FlashBorrower.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC721Harness.sol"
+import = "../patched/token/ERC721/ERC721.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC721ReceiverHarness.sol"
+import = "../patched/interfaces/IERC721Receiver.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/EnumerableMapHarness.sol"
+import = "../patched/utils/structs/EnumerableMap.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/EnumerableSetHarness.sol"
+import = "../patched/utils/structs/EnumerableSet.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/InitializableHarness.sol"
+import = "../patched/proxy/utils/Initializable.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/NoncesHarness.sol"
+import = "../patched/utils/Nonces.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/Ownable2StepHarness.sol"
+import = "../patched/access/Ownable2Step.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/OwnableHarness.sol"
+import = "../patched/access/Ownable.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/PausableHarness.sol"
+import = "../patched/utils/Pausable.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/TimelockControllerHarness.sol"
+import = "../patched/governance/TimelockController.sol"
+reason = "not-found"
+
+[package.imports]
+
+[[package]]
+id = "github/openzeppelin/openzeppelin-contracts-upgradeable@14f52c54d3a1eefbda3d4071efba24d3c1e07e8a"
+pristine = "sha256-7daf1eb8b7be8fba404f4e0eeb43c2c5dd92dec75420063fc7249053b37984ec"
+installed = "sha256-c48647233620ba5749599ea33b09c5c9fb0351222a58bde2df2e2b093caac2ee"
+deps = ["github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3"]
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessControlDefaultAdminRulesHarness.sol"
+import = "../patched/access/extensions/AccessControlDefaultAdminRules.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessControlHarness.sol"
+import = "../patched/access/AccessControl.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessManagedHarness.sol"
+import = "../patched/access/manager/AccessManaged.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessManagedHarness.sol"
+import = "../patched/access/manager/IAccessManager.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccessManagerHarness.sol"
+import = "../patched/access/manager/AccessManager.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccountHarness.sol"
+import = "../patched/mocks/account/AccountMock.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccountHarness.sol"
+import = "../patched/utils/cryptography/EIP712.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/AccountHarness.sol"
+import = "../patched/utils/structs/EnumerableSet.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/DoubleEndedQueueHarness.sol"
+import = "../patched/utils/structs/DoubleEndedQueue.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20FlashMintHarness.sol"
+import = "../patched/token/ERC20/ERC20.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20FlashMintHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20FlashMint.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20FlashMintHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Permit.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20PermitHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Permit.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20WrapperHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Permit.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC20WrapperHarness.sol"
+import = "../patched/token/ERC20/extensions/ERC20Wrapper.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC3156FlashBorrowerHarness.sol"
+import = "../patched/interfaces/IERC3156FlashBorrower.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC721Harness.sol"
+import = "../patched/token/ERC721/ERC721.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/ERC721ReceiverHarness.sol"
+import = "../patched/interfaces/IERC721Receiver.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/EnumerableMapHarness.sol"
+import = "../patched/utils/structs/EnumerableMap.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/EnumerableSetHarness.sol"
+import = "../patched/utils/structs/EnumerableSet.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/InitializableHarness.sol"
+import = "../patched/proxy/utils/Initializable.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/NoncesHarness.sol"
+import = "../patched/utils/Nonces.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/Ownable2StepHarness.sol"
+import = "../patched/access/Ownable2Step.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/OwnableHarness.sol"
+import = "../patched/access/Ownable.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/PausableHarness.sol"
+import = "../patched/utils/Pausable.sol"
+reason = "not-found"
+
+[[package.unresolved]]
+file = "fv/harnesses/TimelockControllerHarness.sol"
+import = "../patched/governance/TimelockController.sol"
+reason = "not-found"
+
+[package.imports."contracts/access/AccessControlUpgradeable.sol"]
+"@openzeppelin/contracts/access/IAccessControl.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/IAccessControl.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/access/Ownable2StepUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/access/OwnableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol"]
+"@openzeppelin/contracts/access/IAccessControl.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/IAccessControl.sol"
+"@openzeppelin/contracts/access/extensions/IAccessControlDefaultAdminRules.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/extensions/IAccessControlDefaultAdminRules.sol"
+"@openzeppelin/contracts/interfaces/IERC5313.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC5313.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/access/extensions/AccessControlEnumerableUpgradeable.sol"]
+"@openzeppelin/contracts/access/extensions/IAccessControlEnumerable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/extensions/IAccessControlEnumerable.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+"@openzeppelin/contracts/utils/structs/EnumerableSet.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/EnumerableSet.sol"
+
+[package.imports."contracts/access/manager/AccessManagedUpgradeable.sol"]
+"@openzeppelin/contracts/access/manager/AuthorityUtils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/AuthorityUtils.sol"
+"@openzeppelin/contracts/access/manager/IAccessManaged.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAccessManaged.sol"
+"@openzeppelin/contracts/access/manager/IAccessManager.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAccessManager.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/access/manager/AccessManagerUpgradeable.sol"]
+"@openzeppelin/contracts/access/manager/IAccessManaged.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAccessManaged.sol"
+"@openzeppelin/contracts/access/manager/IAccessManager.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAccessManager.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+"@openzeppelin/contracts/utils/cryptography/Hashes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/Hashes.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/account/extensions/draft-AccountERC7579HookedUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/draft-ERC7579Utils.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7579.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7579.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/account/extensions/draft-AccountERC7579Upgradeable.sol"]
+"@openzeppelin/contracts/account/Account.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/Account.sol"
+"@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/draft-ERC7579Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC1271.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1271.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7579.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7579.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Bytes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Bytes.sol"
+"@openzeppelin/contracts/utils/Calldata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Calldata.sol"
+"@openzeppelin/contracts/utils/LowLevelCall.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/LowLevelCall.sol"
+"@openzeppelin/contracts/utils/Packing.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Packing.sol"
+"@openzeppelin/contracts/utils/structs/EnumerableSet.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/EnumerableSet.sol"
+
+[package.imports."contracts/account/paymaster/PaymasterUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/account/paymaster/extensions/PaymasterERC20GuarantorUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/account/paymaster/extensions/PaymasterERC20Upgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/account/paymaster/extensions/PaymasterERC721OwnerUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721.sol"
+
+[package.imports."contracts/account/paymaster/extensions/PaymasterSignerUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Calldata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Calldata.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+
+[package.imports."contracts/crosschain/CrosschainLinkedUpgradeable.sol"]
+"@openzeppelin/contracts/crosschain/ERC7786Recipient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/crosschain/ERC7786Recipient.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7786.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7786.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Bytes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Bytes.sol"
+"@openzeppelin/contracts/utils/draft-InteroperableAddress.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/draft-InteroperableAddress.sol"
+
+[package.imports."contracts/crosschain/CrosschainRemoteExecutorUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/draft-ERC7579Utils.sol"
+"@openzeppelin/contracts/crosschain/ERC7786Recipient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/crosschain/ERC7786Recipient.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7786.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7786.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Bytes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Bytes.sol"
+
+[package.imports."contracts/crosschain/bridges/BridgeERC1155Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC6093.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC6093.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/IERC1155.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/IERC1155.sol"
+"@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/IERC1155Receiver.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Holder.sol"
+
+[package.imports."contracts/crosschain/bridges/BridgeERC20Upgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+
+[package.imports."contracts/crosschain/bridges/BridgeERC721Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC6093.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC6093.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721.sol"
+
+[package.imports."contracts/crosschain/bridges/BridgeERC7802Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC7802.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7802.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/crosschain/bridges/abstract/BridgeFungibleUpgradeable.sol"]
+"@openzeppelin/contracts/crosschain/ERC7786Recipient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/crosschain/ERC7786Recipient.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/draft-InteroperableAddress.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/draft-InteroperableAddress.sol"
+
+[package.imports."contracts/crosschain/bridges/abstract/BridgeMultiTokenUpgradeable.sol"]
+"@openzeppelin/contracts/crosschain/ERC7786Recipient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/crosschain/ERC7786Recipient.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/draft-InteroperableAddress.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/draft-InteroperableAddress.sol"
+
+[package.imports."contracts/crosschain/bridges/abstract/BridgeNonFungibleUpgradeable.sol"]
+"@openzeppelin/contracts/crosschain/ERC7786Recipient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/crosschain/ERC7786Recipient.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/draft-InteroperableAddress.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/draft-InteroperableAddress.sol"
+
+[package.imports."contracts/finance/VestingWalletCliffUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/finance/VestingWalletUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/governance/GovernorUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/interfaces/IERC6372.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC6372.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/IERC1155Receiver.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721Receiver.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+"@openzeppelin/contracts/utils/Strings.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Strings.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/structs/DoubleEndedQueue.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/DoubleEndedQueue.sol"
+
+[package.imports."contracts/governance/TimelockControllerUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Holder.sol"
+"@openzeppelin/contracts/token/ERC721/utils/ERC721Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/utils/ERC721Holder.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/governance/extensions/GovernorCountingFractionalUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/governance/extensions/GovernorCountingOverridableUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/governance/extensions/GovernorCountingSimpleUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorCrosschainUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/draft-ERC7579Utils.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7786.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7786.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorNoncesKeyedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+
+[package.imports."contracts/governance/extensions/GovernorPreventLateQuorumUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/governance/extensions/GovernorProposalGuardianUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorSequentialProposalIdUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorSettingsUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorStorageUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorSuperQuorumUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/governance/extensions/GovernorTimelockAccessUpgradeable.sol"]
+"@openzeppelin/contracts/access/manager/AuthorityUtils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/AuthorityUtils.sol"
+"@openzeppelin/contracts/access/manager/IAccessManager.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAccessManager.sol"
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/governance/extensions/GovernorTimelockCompoundUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/vendor/compound/ICompoundTimelock.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/vendor/compound/ICompoundTimelock.sol"
+
+[package.imports."contracts/governance/extensions/GovernorTimelockControlUpgradeable.sol"]
+"@openzeppelin/contracts/governance/IGovernor.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/IGovernor.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/governance/extensions/GovernorVotesQuorumFractionUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+
+[package.imports."contracts/governance/extensions/GovernorVotesSuperQuorumFractionUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+
+[package.imports."contracts/governance/extensions/GovernorVotesUpgradeable.sol"]
+"@openzeppelin/contracts/governance/utils/IVotes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/utils/IVotes.sol"
+"@openzeppelin/contracts/interfaces/IERC5805.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC5805.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ERC6372Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ERC6372Utils.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/governance/utils/VotesExtendedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+
+[package.imports."contracts/governance/utils/VotesUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC5805.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC5805.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ERC6372Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ERC6372Utils.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/metatx/ERC2771ContextUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/metatx/ERC2771ForwarderUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+"@openzeppelin/contracts/utils/Errors.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Errors.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+
+[package.imports."contracts/mocks/AccessManagedTargetUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/StorageSlot.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/StorageSlot.sol"
+
+[package.imports."contracts/mocks/AccessManagerMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/ArraysMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Arrays.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Arrays.sol"
+
+[package.imports."contracts/mocks/AuthorityMockUpgradeable.sol"]
+"@openzeppelin/contracts/access/manager/IAccessManaged.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAccessManaged.sol"
+"@openzeppelin/contracts/access/manager/IAuthority.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/IAuthority.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/Base64DirtyUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Base64.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Base64.sol"
+
+[package.imports."contracts/mocks/BatchCallerUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/mocks/BlockHeaderMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/BlockHeader.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/BlockHeader.sol"
+"@openzeppelin/contracts/utils/Memory.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Memory.sol"
+
+[package.imports."contracts/mocks/CallReceiverMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/ConstructorMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/ContextMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/DummyImplementationUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/ERC1967/ERC1967Utils.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/StorageSlot.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/StorageSlot.sol"
+
+[package.imports."contracts/mocks/EIP712VerifierUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+
+[package.imports."contracts/mocks/ERC1271WalletMockUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC1271.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1271.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+
+[package.imports."contracts/mocks/ERC165MockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/mocks/ERC2771ContextMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/ERC3156FlashBorrowerMockUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC3156FlashBorrower.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC3156FlashBorrower.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/mocks/EtherReceiverMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/MerkleProofCustomHashMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/MerkleProof.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/MerkleProof.sol"
+
+[package.imports."contracts/mocks/MerkleTreeMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/structs/MerkleTree.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/MerkleTree.sol"
+
+[package.imports."contracts/mocks/MulticallHelperUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/PausableMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/ReentrancyAttackUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/ReentrancyMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ReentrancyGuard.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ReentrancyGuard.sol"
+
+[package.imports."contracts/mocks/ReentrancyTransientMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ReentrancyGuardTransient.sol"
+
+[package.imports."contracts/mocks/StatelessUpgradeable.sol"]
+"@openzeppelin/contracts/access/manager/AuthorityUtils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/access/manager/AuthorityUtils.sol"
+"@openzeppelin/contracts/account/utils/EIP7702Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/EIP7702Utils.sol"
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/draft-ERC7579Utils.sol"
+"@openzeppelin/contracts/proxy/Clones.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/Clones.sol"
+"@openzeppelin/contracts/proxy/ERC1967/ERC1967Clones.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/ERC1967/ERC1967Clones.sol"
+"@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/ERC1967/ERC1967Utils.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Holder.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/token/ERC721/utils/ERC721Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/utils/ERC721Holder.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+"@openzeppelin/contracts/utils/Arrays.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Arrays.sol"
+"@openzeppelin/contracts/utils/Base58.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Base58.sol"
+"@openzeppelin/contracts/utils/Base64.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Base64.sol"
+"@openzeppelin/contracts/utils/BlockHeader.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/BlockHeader.sol"
+"@openzeppelin/contracts/utils/Blockhash.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Blockhash.sol"
+"@openzeppelin/contracts/utils/Bytes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Bytes.sol"
+"@openzeppelin/contracts/utils/CAIP10.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/CAIP10.sol"
+"@openzeppelin/contracts/utils/CAIP2.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/CAIP2.sol"
+"@openzeppelin/contracts/utils/Create2.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Create2.sol"
+"@openzeppelin/contracts/utils/Create3.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Create3.sol"
+"@openzeppelin/contracts/utils/LowLevelCall.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/LowLevelCall.sol"
+"@openzeppelin/contracts/utils/Memory.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Memory.sol"
+"@openzeppelin/contracts/utils/Packing.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Packing.sol"
+"@openzeppelin/contracts/utils/Panic.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Panic.sol"
+"@openzeppelin/contracts/utils/RLP.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/RLP.sol"
+"@openzeppelin/contracts/utils/RateLimiter.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/RateLimiter.sol"
+"@openzeppelin/contracts/utils/RelayedCall.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/RelayedCall.sol"
+"@openzeppelin/contracts/utils/ShortStrings.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ShortStrings.sol"
+"@openzeppelin/contracts/utils/SimulateCall.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/SimulateCall.sol"
+"@openzeppelin/contracts/utils/StorageSlot.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/StorageSlot.sol"
+"@openzeppelin/contracts/utils/Strings.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Strings.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+"@openzeppelin/contracts/utils/cryptography/MerkleProof.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/MerkleProof.sol"
+"@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/MessageHashUtils.sol"
+"@openzeppelin/contracts/utils/cryptography/P256.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/P256.sol"
+"@openzeppelin/contracts/utils/cryptography/RSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/RSA.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+"@openzeppelin/contracts/utils/cryptography/TrieProof.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/TrieProof.sol"
+"@openzeppelin/contracts/utils/cryptography/verifiers/ERC7913P256Verifier.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/verifiers/ERC7913P256Verifier.sol"
+"@openzeppelin/contracts/utils/cryptography/verifiers/ERC7913RSAVerifier.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/verifiers/ERC7913RSAVerifier.sol"
+"@openzeppelin/contracts/utils/cryptography/verifiers/ERC7913WebAuthnVerifier.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/verifiers/ERC7913WebAuthnVerifier.sol"
+"@openzeppelin/contracts/utils/draft-InteroperableAddress.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/draft-InteroperableAddress.sol"
+"@openzeppelin/contracts/utils/introspection/ERC165Checker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/ERC165Checker.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+"@openzeppelin/contracts/utils/math/SignedMath.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SignedMath.sol"
+"@openzeppelin/contracts/utils/structs/Accumulators.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Accumulators.sol"
+"@openzeppelin/contracts/utils/structs/BitMaps.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/BitMaps.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+"@openzeppelin/contracts/utils/structs/CircularBuffer.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/CircularBuffer.sol"
+"@openzeppelin/contracts/utils/structs/DoubleEndedQueue.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/DoubleEndedQueue.sol"
+"@openzeppelin/contracts/utils/structs/EnumerableMap.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/EnumerableMap.sol"
+"@openzeppelin/contracts/utils/structs/EnumerableSet.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/EnumerableSet.sol"
+"@openzeppelin/contracts/utils/structs/Heap.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Heap.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/mocks/StorageSlotMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/StorageSlot.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/StorageSlot.sol"
+
+[package.imports."contracts/mocks/TimelockReentrantUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/mocks/TransientSlotMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/TransientSlot.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/TransientSlot.sol"
+
+[package.imports."contracts/mocks/UpgradeableBeaconMockUpgradeable.sol"]
+"@openzeppelin/contracts/mocks/UpgradeableBeaconMock.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/mocks/UpgradeableBeaconMock.sol"
+"@openzeppelin/contracts/proxy/beacon/IBeacon.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/beacon/IBeacon.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/VotesExtendedMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ERC6372Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ERC6372Utils.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/mocks/VotesMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ERC6372Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ERC6372Utils.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/mocks/account/AccountMockUpgradeable.sol"]
+"@openzeppelin/contracts/account/Account.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/Account.sol"
+"@openzeppelin/contracts/account/extensions/draft-ERC7821.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/extensions/draft-ERC7821.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7579.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7579.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Holder.sol"
+"@openzeppelin/contracts/token/ERC721/utils/ERC721Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/utils/ERC721Holder.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/SignerEIP7702.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/SignerEIP7702.sol"
+
+[package.imports."contracts/mocks/account/modules/ERC7579MockUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC1271.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1271.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC7579.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7579.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+
+[package.imports."contracts/mocks/account/paymaster/PaymasterERC20MockUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+
+[package.imports."contracts/mocks/account/paymaster/PaymasterERC721OwnerMockUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/account/paymaster/PaymasterSignerMockUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/IERC4337.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4337.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/account/utils/ERC7579UtilsMockUpgradeable.sol"]
+"@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/draft-ERC7579Utils.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/compound/CompTimelockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/crosschain/ERC7786GatewayMockUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC7786.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7786.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/draft-InteroperableAddress.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/draft-InteroperableAddress.sol"
+
+[package.imports."contracts/mocks/crosschain/ERC7786RecipientMockUpgradeable.sol"]
+"@openzeppelin/contracts/crosschain/ERC7786Recipient.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/crosschain/ERC7786Recipient.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/AccessManagerEnumerableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/structs/EnumerableSet.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/EnumerableSet.sol"
+
+[package.imports."contracts/mocks/docs/ERC20WithAutoMinerRewardUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/ERC4626FeesUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/mocks/docs/MyNFTUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/access-control/AccessControlERC20MintBaseUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/access-control/AccessControlERC20MintMissingUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/access-control/AccessControlERC20MintOnlyRoleUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/access-control/AccessControlModifiedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/access-control/AccessManagedERC20MintBaseUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/access-control/MyContractOwnableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/account/MyAccountEIP7702Upgradeable.sol"]
+"@openzeppelin/contracts/account/Account.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/Account.sol"
+"@openzeppelin/contracts/account/extensions/draft-ERC7821.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/extensions/draft-ERC7821.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Holder.sol"
+"@openzeppelin/contracts/token/ERC721/utils/ERC721Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/utils/ERC721Holder.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/SignerEIP7702.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/SignerEIP7702.sol"
+
+[package.imports."contracts/mocks/docs/account/MyFactoryAccountUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/Clones.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/Clones.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/mocks/docs/account/paymaster/PaymasterECDSASignerUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/governance/MyGovernorUpgradeable.sol"]
+"@openzeppelin/contracts/governance/utils/IVotes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/utils/IVotes.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/governance/MyTokenTimestampBasedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/governance/MyTokenUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/governance/MyTokenWrappedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+
+[package.imports."contracts/mocks/docs/token/ERC1155/GameItemsUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/token/ERC1155/MyERC1155HolderContractUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Holder.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Holder.sol"
+
+[package.imports."contracts/mocks/docs/token/ERC20/GLDTokenUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/token/ERC6909/ERC6909GameItemsUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/token/ERC721/GameItemUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/docs/utilities/Base64NFTUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Base64.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Base64.sol"
+"@openzeppelin/contracts/utils/Strings.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Strings.sol"
+
+[package.imports."contracts/mocks/docs/utilities/MulticallUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorCountingOverridableMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorCrosschainUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorFractionalMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorNoncesKeyedMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorPreventLateQuorumMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorProposalGuardianMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorQueueingFailedMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorSequentialProposalIdMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorStorageMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorSuperQuorumMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorTimelockAccessMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorTimelockCompoundMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorTimelockControlMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorVoteMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorVotesSuperQuorumFractionMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/governance/GovernorWithParamsMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/proxy/BadBeaconUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/proxy/ClashingImplementationUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/proxy/UUPSUpgradeableMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/ERC1967/ERC1967Utils.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/UUPSUpgradeable.sol"
+
+[package.imports."contracts/mocks/token/ERC1155ReceiverMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/IERC1155Receiver.sol"
+
+[package.imports."contracts/mocks/token/ERC1363ForceApproveMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC1363NoReturnMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC1363ReceiverMockUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC1363Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1363Receiver.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC1363ReturnFalseMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+
+[package.imports."contracts/mocks/token/ERC1363SpenderMockUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC1363Spender.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1363Spender.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20ApprovalMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20BlocklistMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20BridgeableMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20DecimalsMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20ExcessDecimalsMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20FlashMintMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20ForceApproveMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20GetterHelperUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/extensions/IERC20Metadata.sol"
+
+[package.imports."contracts/mocks/token/ERC20MockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20MulticallMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20NoReturnMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20ReentrantUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/mocks/token/ERC20ReturnFalseMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC20VotesAdditionalCheckpointsMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ERC6372Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ERC6372Utils.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/mocks/token/ERC20VotesLegacyMockUpgradeable.sol"]
+"@openzeppelin/contracts/governance/utils/IVotes.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/governance/utils/IVotes.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/mocks/token/ERC20VotesTimestampMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/ERC6372Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/ERC6372Utils.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/mocks/token/ERC4626LimitsMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC4626MockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+
+[package.imports."contracts/mocks/token/ERC4626OffsetMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC4646FeesMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC721ConsecutiveEnumerableMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC721ConsecutiveMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/token/ERC721ReceiverMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721Receiver.sol"
+
+[package.imports."contracts/mocks/token/ERC721URIStorageMockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/mocks/utils/cryptography/ERC7739MockUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/proxy/utils/Initializable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/proxy/utils/UUPSUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/UUPSUpgradeable.sol"
+
+[package.imports."contracts/token/ERC1155/ERC1155Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC6093.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC6093.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC1155/IERC1155.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/IERC1155.sol"
+"@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol"
+"@openzeppelin/contracts/token/ERC1155/utils/ERC1155Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC1155/utils/ERC1155Utils.sol"
+"@openzeppelin/contracts/utils/Arrays.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Arrays.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC1155/extensions/ERC1155BurnableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC1155/extensions/ERC1155CrosschainUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC1155/extensions/ERC1155PausableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC1155/extensions/ERC1155SupplyUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Arrays.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Arrays.sol"
+
+[package.imports."contracts/token/ERC1155/extensions/ERC1155URIStorageUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC20/ERC20Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC6093.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC6093.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/extensions/IERC20Metadata.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC1363Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC1363.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1363.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/utils/ERC1363Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/ERC1363Utils.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20BurnableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20CappedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20CrosschainUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20FlashMintUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC3156FlashBorrower.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC3156FlashBorrower.sol"
+"@openzeppelin/contracts/interfaces/IERC3156FlashLender.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC3156FlashLender.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20PausableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20PermitUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/extensions/IERC20Permit.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20TransferAuthorizationUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20VotesUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC20WrapperUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/token/ERC20/extensions/ERC4626Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC4626.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4626.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/extensions/IERC20Metadata.sol"
+"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/utils/SafeERC20.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/token/ERC20/extensions/draft-ERC20BridgeableUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC7802.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7802.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC20/extensions/draft-ERC20TemporaryApprovalUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC7674.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC7674.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC20/IERC20.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC20/IERC20.sol"
+"@openzeppelin/contracts/utils/SlotDerivation.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/SlotDerivation.sol"
+"@openzeppelin/contracts/utils/TransientSlot.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/TransientSlot.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/token/ERC20/extensions/draft-ERC3009Upgradeable.sol"]
+"@openzeppelin/contracts/account/utils/ERC4337Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/account/utils/ERC4337Utils.sol"
+"@openzeppelin/contracts/interfaces/draft-IERC3009.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC3009.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+"@openzeppelin/contracts/utils/types/Time.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/types/Time.sol"
+
+[package.imports."contracts/token/ERC6909/ERC6909Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC6909.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC6909.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC6909/extensions/ERC6909ContentURIUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC6909.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC6909.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC6909/extensions/ERC6909MetadataUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC6909.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC6909.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC6909/extensions/ERC6909TokenSupplyUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC6909.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC6909.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC721/ERC721Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/draft-IERC6093.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/draft-IERC6093.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721.sol"
+"@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/extensions/IERC721Metadata.sol"
+"@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/utils/ERC721Utils.sol"
+"@openzeppelin/contracts/utils/Strings.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Strings.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721BurnableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721ConsecutiveUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC2309.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC2309.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/structs/BitMaps.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/BitMaps.sol"
+"@openzeppelin/contracts/utils/structs/Checkpoints.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/Checkpoints.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721CrosschainUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721EnumerableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/extensions/IERC721Enumerable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/extensions/IERC721Enumerable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721PausableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721RoyaltyUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721URIStorageUpgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC4906.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC4906.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/extensions/IERC721Metadata.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721VotesUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/token/ERC721/extensions/ERC721WrapperUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721.sol"
+"@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/token/ERC721/IERC721Receiver.sol"
+
+[package.imports."contracts/token/common/ERC2981Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC2981.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC2981.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+"@openzeppelin/contracts/utils/math/Math.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/Math.sol"
+
+[package.imports."contracts/utils/ContextUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/utils/MulticallUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/Address.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/Address.sol"
+
+[package.imports."contracts/utils/NoncesKeyedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/utils/NoncesUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/utils/PausableUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+
+[package.imports."contracts/utils/cryptography/EIP712Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC5267.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC5267.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/MessageHashUtils.sol"
+
+[package.imports."contracts/utils/cryptography/signers/MultiSignerERC7913Upgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+"@openzeppelin/contracts/utils/structs/EnumerableSet.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/structs/EnumerableSet.sol"
+
+[package.imports."contracts/utils/cryptography/signers/MultiSignerERC7913WeightedUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/math/SafeCast.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/math/SafeCast.sol"
+
+[package.imports."contracts/utils/cryptography/signers/SignerECDSAUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/ECDSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/ECDSA.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+
+[package.imports."contracts/utils/cryptography/signers/SignerERC7913Upgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/SignatureChecker.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+
+[package.imports."contracts/utils/cryptography/signers/SignerP256Upgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/P256.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/P256.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+
+[package.imports."contracts/utils/cryptography/signers/SignerRSAUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/RSA.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/RSA.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+
+[package.imports."contracts/utils/cryptography/signers/SignerWebAuthnUpgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/WebAuthn.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/WebAuthn.sol"
+
+[package.imports."contracts/utils/cryptography/signers/draft-ERC7739Upgradeable.sol"]
+"@openzeppelin/contracts/interfaces/IERC1271.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/interfaces/IERC1271.sol"
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/MessageHashUtils.sol"
+"@openzeppelin/contracts/utils/cryptography/draft-ERC7739Utils.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/draft-ERC7739Utils.sol"
+"@openzeppelin/contracts/utils/cryptography/signers/AbstractSigner.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/cryptography/signers/AbstractSigner.sol"
+
+[package.imports."contracts/utils/introspection/ERC165Upgradeable.sol"]
+"@openzeppelin/contracts/proxy/utils/Initializable.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/proxy/utils/Initializable.sol"
+"@openzeppelin/contracts/utils/introspection/IERC165.sol" = "github/openzeppelin/openzeppelin-contracts@cab19933c33c2ad1d4c7a84864a3601dddfd16f3:contracts/utils/introspection/IERC165.sol"
+
+[[package]]
+id = "github/sparkdotfi/spark-address-registry@98091964e0ef9f74bb2b6da3646f8e6d16448588"
+pristine = "sha256-9390ef0fc1c309df582b5ebe704e3f7d43d21eac32c9dc252a8112064abf166a"
+installed = "sha256-9390ef0fc1c309df582b5ebe704e3f7d43d21eac32c9dc252a8112064abf166a"
+deps = []
+
+[package.imports]
+
+[[package]]
+id = "github/sparkdotfi/token-tests@6ce4c849fdd6b611f68e67d3f9f8d747ba00781e"
+pristine = "sha256-407117593bf983ca46d8b3b6908704738f81ee8a46238d06466eae0cf528565f"
+installed = "sha256-b1a55b7f5589e35241a0471d5f8892ec51d318f5a85a994f72d875177294f789"
+deps = ["github/makerdao/dss-test@6d4029dc373d4e2af2404016e0a834e53d976264"]
+
+[package.unreleased]
+reason = "other-branch"
+branch = "fix/eoa-signature-tests"
+
+[package.imports."src/TokenChecks.sol"]
+"dss-test/DssTest.sol" = "github/makerdao/dss-test@6d4029dc373d4e2af2404016e0a834e53d976264:src/DssTest.sol"
