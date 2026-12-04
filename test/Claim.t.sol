@@ -29,7 +29,6 @@ contract ClaimTests is TestBase {
     function _createClaimable() internal {
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
 
-        _setCapacity(0);
         _requestDeposit(user, 1_000_000e6);
         _requestDepositCancellation(user, 0, spUSDC.convertToShares(1_000_000e6));
 
@@ -114,20 +113,15 @@ contract ClaimTests is TestBase {
     function test_claim_fromDepositCancellation() external {
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
 
-        _setCapacity(0);
         _requestDeposit(user, 1_000_000e6);
         _requestDepositCancellation(user, 0, spUSDC.convertToShares(1_000_000e6));
 
-        vaultState.availableCapacityValue  = 0;
-        vaultState.availableLiquidAssets  += 1_000_000e6 - 1;
+        vaultState.availableLiquidAssets += 1_000_000e6 - 1;
 
-        vaultState.depositRequests.pendingShareValue = 0;
-        vaultState.depositRequests.length            = 1;
-        vaultState.depositRequests.processedCount    = 0;
+        vaultState.depositRequests.length += 1;
 
-        vaultState.depositCancellationRequests.pendingShareValue = 1_000_000e6 - 1;
-        vaultState.depositCancellationRequests.length            = 1;
-        vaultState.depositCancellationRequests.processedCount    = 0;
+        vaultState.depositCancellationRequests.pendingShareValue += 1_000_000e6 - 1;
+        vaultState.depositCancellationRequests.length            += 1;
 
         AccountBalances memory userBalances = AccountBalances({
             account           : user,
@@ -169,9 +163,9 @@ contract ClaimTests is TestBase {
         vaultState.totalClaimable        += 1_000_000e6 - 1;
         vaultState.availableLiquidAssets -= 1_000_000e6 - 1;
 
-        vaultState.depositCancellationRequests.pendingShareValue = 0;
-        vaultState.depositCancellationRequests.length            = 0;
-        vaultState.depositCancellationRequests.processedCount    = 1;
+        vaultState.depositCancellationRequests.pendingShareValue  = 0;
+        vaultState.depositCancellationRequests.length            -= 1;
+        vaultState.depositCancellationRequests.processedCount    += 1;
 
         userBalances.claimableAssetsOf = 1_000_000e6 - 1;
 
@@ -206,19 +200,17 @@ contract ClaimTests is TestBase {
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.REGISTERED);
 
         _requestDeposit(user, 1_000_000e6);
+        _processPendingDeposits();
         _requestRedeem(user,  spPrime.convertToShares(500_000e6));
 
         vaultState.availableCapacityValue -= 1_000_000e6 - 1;
         vaultState.availableLiquidAssets  += 1_000_000e6 - 1;
         vaultState.totalAssets            += 1_000_000e6 - 1;
 
-        vaultState.depositRequests.pendingShareValue = 0;
-        vaultState.depositRequests.length            = 0;
-        vaultState.depositRequests.processedCount    = 1;
+        vaultState.depositRequests.processedCount += 1;
 
-        vaultState.redeemRequests.pendingShareValue = 500_000e6;
-        vaultState.redeemRequests.length            = 1;
-        vaultState.redeemRequests.processedCount    = 0;
+        vaultState.redeemRequests.pendingShareValue += 500_000e6;
+        vaultState.redeemRequests.length            += 1;
 
         AccountBalances memory userBalances = AccountBalances({
             account           : user,
@@ -262,9 +254,9 @@ contract ClaimTests is TestBase {
         vaultState.totalAssets            -= 500_000e6;
         vaultState.totalClaimable         += 500_000e6 - 1;
 
-        vaultState.redeemRequests.pendingShareValue = 0;
-        vaultState.redeemRequests.length            = 0;
-        vaultState.redeemRequests.processedCount    = 1;
+        vaultState.redeemRequests.pendingShareValue  = 0;
+        vaultState.redeemRequests.length            -= 1;
+        vaultState.redeemRequests.processedCount    += 1;
 
         userBalances.claimableAssetsOf = 500_000e6 - 1;
 

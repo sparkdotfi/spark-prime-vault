@@ -41,8 +41,6 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
         _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.REGISTERED);
         _setAccountStatus(cam, ISparkPrimeVault.AccountStatus.REGISTERED);
 
-        _setCapacity(0);
-
         _requestDeposit(ali, 100_000e6);    // Will be cancelled
         _requestDeposit(bob, 200_000e6);    // Will be cancelled
         _requestDeposit(cam, 300_000e6);    // Will be cancelled
@@ -70,20 +68,16 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
 
         _setCapacity(spPrime.convertToShares(targetAssets));
 
-        vaultState.rho                    = vm.getBlockTimestamp();
-        vaultState.chi                    = 1.049999999999999999961070145e27;
-        vaultState.totalAssets            = 0;
-        vaultState.totalClaimable         = 0;
-        vaultState.availableCapacityValue = targetAssets - 1;
-        vaultState.availableLiquidAssets  = depositedAssets - 5;
+        vaultState.rho                     = vm.getBlockTimestamp();
+        vaultState.chi                     = 1.049999999999999999961070145e27;
+        vaultState.availableCapacityValue  = targetAssets - 1;
+        vaultState.availableLiquidAssets  += depositedAssets - 5;
 
-        vaultState.depositRequests.pendingShareValue = pendingDepositAssets - 3;
-        vaultState.depositRequests.length            = 10;
-        vaultState.depositRequests.processedCount    = 0;
+        vaultState.depositRequests.pendingShareValue += pendingDepositAssets - 3;
+        vaultState.depositRequests.length            += 10;
 
-        vaultState.depositCancellationRequests.pendingShareValue = pendingDepositCancellationAssets - 3;
-        vaultState.depositCancellationRequests.length            = 5;
-        vaultState.depositCancellationRequests.processedCount    = 0;
+        vaultState.depositCancellationRequests.pendingShareValue += pendingDepositCancellationAssets - 3;
+        vaultState.depositCancellationRequests.length            += 5;
 
         aliBalances = AccountBalances({
             account           : ali,
@@ -220,8 +214,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
         vaultState.availableCapacityValue -= assetsDeposited - 7;
 
         vaultState.depositRequests.pendingShareValue -= assetsDeposited - 1;
-        vaultState.depositRequests.length             = 1;
-        vaultState.depositRequests.processedCount     = 9;
+        vaultState.depositRequests.length            -= 9;
+        vaultState.depositRequests.processedCount    += 9;
 
         aliBalances.shareValue += 400_000e6 + 700_000e6 + 200_000e6 - 4;
         bobBalances.shareValue += 500_000e6 + 800_000e6 - 4;
@@ -272,8 +266,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
         vaultState.availableCapacityValue -= assetsDeposited - 3;
 
         vaultState.depositRequests.pendingShareValue -= assetsDeposited - 1;
-        vaultState.depositRequests.length             = 4;
-        vaultState.depositRequests.processedCount     = 6;
+        vaultState.depositRequests.length            -= 6;
+        vaultState.depositRequests.processedCount    += 6;
 
         aliBalances.shareValue += 400_000e6 - 2;
         bobBalances.shareValue += 500_000e6 - 2;
@@ -336,8 +330,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
         vaultState.availableCapacityValue -= assetsDeposited - 3;
 
         vaultState.depositRequests.pendingShareValue -= assetsDeposited - 1;
-        vaultState.depositRequests.length             = 4;
-        vaultState.depositRequests.processedCount     = 6;
+        vaultState.depositRequests.length            -= 6;
+        vaultState.depositRequests.processedCount    += 6;
 
         aliBalances.shareValue += 400_000e6 + 300_000e6 - 2;
         bobBalances.shareValue += 500_000e6 - 2;
@@ -489,8 +483,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
         vaultState.availableCapacityValue -= assetsDeposited - 3;
 
         vaultState.depositRequests.pendingShareValue -= assetsDeposited - 1;
-        vaultState.depositRequests.length             = 4;
-        vaultState.depositRequests.processedCount     = 6;
+        vaultState.depositRequests.length            -= 6;
+        vaultState.depositRequests.processedCount    += 6;
 
         aliBalances.shareValue += 400_000e6 + 300_000e6 - 2;
         bobBalances.shareValue += 500_000e6 - 2;
@@ -546,8 +540,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
         vaultState.availableCapacityValue -= assetsDeposited - 2;
 
         vaultState.depositRequests.pendingShareValue -= assetsDeposited + 2;
-        vaultState.depositRequests.length             = 1;
-        vaultState.depositRequests.processedCount     = 9;
+        vaultState.depositRequests.length            -= 3;
+        vaultState.depositRequests.processedCount    += 3;
 
         aliBalances.shareValue += 400_000e6 + 200_000e6;
         bobBalances.shareValue += 800_000e6 - 2;
@@ -592,8 +586,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.REGISTERED);
         _setAccountStatus(cam, ISparkPrimeVault.AccountStatus.REGISTERED);
 
-        _setCapacity(0);
-
         _requestDeposit(ali, 100_000e6);
         _requestDeposit(bob, 200_000e6);
         _requestDeposit(cam, 300_000e6);
@@ -620,18 +612,12 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
         vaultState.rho                    = vm.getBlockTimestamp();
         vaultState.chi                    = 1.049999999999999999961070145e27;
-        vaultState.totalAssets            = 0;
-        vaultState.totalClaimable         = 0;
-        vaultState.availableCapacityValue = 0;
-        vaultState.availableLiquidAssets  = depositedAssets - 5;
+        vaultState.availableLiquidAssets += depositedAssets - 5;
 
-        vaultState.depositRequests.pendingShareValue = 0;
-        vaultState.depositRequests.length            = 10;
-        vaultState.depositRequests.processedCount    = 0;
+        vaultState.depositRequests.length += 10;
 
-        vaultState.depositCancellationRequests.pendingShareValue = depositedAssets - 5;
-        vaultState.depositCancellationRequests.length            = 10;
-        vaultState.depositCancellationRequests.processedCount    = 0;
+        vaultState.depositCancellationRequests.pendingShareValue += depositedAssets - 5;
+        vaultState.depositCancellationRequests.length            += 10;
 
         aliBalances = AccountBalances({
             account           : ali,
@@ -872,9 +858,9 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.totalClaimable        += totalClaimable - 5;
         vaultState.availableLiquidAssets  = 0;
 
-        vaultState.depositCancellationRequests.pendingShareValue = 0;
-        vaultState.depositCancellationRequests.length            = 0;
-        vaultState.depositCancellationRequests.processedCount    = 10;
+        vaultState.depositCancellationRequests.pendingShareValue  = 0;
+        vaultState.depositCancellationRequests.length            -= 10;
+        vaultState.depositCancellationRequests.processedCount    += 10;
 
         aliBalances.assets            += 1_000_000e6 - 1;
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 + 700_000e6 - 3;
@@ -956,8 +942,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets -= assetsWithdrawn - 2;
 
         vaultState.depositCancellationRequests.pendingShareValue -= assetsWithdrawn - 2;
-        vaultState.depositCancellationRequests.length            = 4;
-        vaultState.depositCancellationRequests.processedCount    = 6;
+        vaultState.depositCancellationRequests.length            -= 6;
+        vaultState.depositCancellationRequests.processedCount    += 6;
 
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 2;
 
@@ -1043,8 +1029,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets -= assetsWithdrawn;
 
         vaultState.depositCancellationRequests.pendingShareValue -= assetsWithdrawn;
-        vaultState.depositCancellationRequests.length            = 5;
-        vaultState.depositCancellationRequests.processedCount    = 5;
+        vaultState.depositCancellationRequests.length            -= 5;
+        vaultState.depositCancellationRequests.processedCount    += 5;
 
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 2;
 
@@ -1131,8 +1117,8 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets -= assetsWithdrawn;
 
         vaultState.depositCancellationRequests.pendingShareValue -= assetsWithdrawn;
-        vaultState.depositCancellationRequests.length             = 5;
-        vaultState.depositCancellationRequests.processedCount     = 5;
+        vaultState.depositCancellationRequests.length            -= 5;
+        vaultState.depositCancellationRequests.processedCount    += 5;
 
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 2;
 
@@ -1203,9 +1189,9 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
         vaultState.totalClaimable        += totalClaimable - 2;
         vaultState.availableLiquidAssets  = 0;
 
-        vaultState.depositCancellationRequests.pendingShareValue = 0;
-        vaultState.depositCancellationRequests.length            = 0;
-        vaultState.depositCancellationRequests.processedCount    = 10;
+        vaultState.depositCancellationRequests.pendingShareValue  = 0;
+        vaultState.depositCancellationRequests.length            -= 5;
+        vaultState.depositCancellationRequests.processedCount    += 5;
 
         aliBalances.assets            += 1_000_000e6 - 1;
         aliBalances.claimableAssetsOf += 700_000e6 - 1;
@@ -1443,6 +1429,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _requestDeposit(bob, 200_000e6 + 500_000e6 + 800_000e6);
         _requestDeposit(cam, 300_000e6 + 600_000e6 + 900_000e6);
 
+        _processPendingDeposits();
+
         _requestRedeem(ali, spPrime.convertToShares(100_000e6));  // Will fail
         _requestRedeem(bob, spPrime.convertToShares(200_000e6));
         _requestRedeem(cam, spPrime.convertToShares(300_000e6));
@@ -1460,17 +1448,14 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
 
         vaultState.rho                     = vm.getBlockTimestamp();
         vaultState.chi                     = 1.049999999999999999961070145e27;
-        vaultState.totalAssets             = depositedAssets - 5;
+        vaultState.totalAssets            += depositedAssets - 5;
         vaultState.availableCapacityValue -= depositedAssets - 5;
-        vaultState.availableLiquidAssets   = depositedAssets - 800_000e6 - 2;
+        vaultState.availableLiquidAssets  += depositedAssets - 800_000e6 - 2;
 
-        vaultState.depositRequests.pendingShareValue = 0;
-        vaultState.depositRequests.length            = 0;
-        vaultState.depositRequests.processedCount    = 3;
+        vaultState.depositRequests.processedCount += 3;
 
-        vaultState.redeemRequests.pendingShareValue = depositedAssets - 6;
-        vaultState.redeemRequests.length            = 10;
-        vaultState.redeemRequests.processedCount    = 0;
+        vaultState.redeemRequests.pendingShareValue += depositedAssets - 6;
+        vaultState.redeemRequests.length            += 10;
 
         aliBalances = AccountBalances({
             account           : ali,
@@ -1742,8 +1727,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets   = 2;
 
         vaultState.redeemRequests.pendingShareValue -= assetsRedeemed + 7;
-        vaultState.redeemRequests.length             = 1;
-        vaultState.redeemRequests.processedCount     = 9;
+        vaultState.redeemRequests.length            -= 9;
+        vaultState.redeemRequests.processedCount    += 9;
 
         aliBalances.assets            += 200_000e6 + 10;
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 + 700_000e6 - 6;
@@ -1848,8 +1833,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets  -= assetsRedeemed - 9;
 
         vaultState.redeemRequests.pendingShareValue -= assetsRedeemed - 2;
-        vaultState.redeemRequests.length             = 4;
-        vaultState.redeemRequests.processedCount     = 6;
+        vaultState.redeemRequests.length            -= 6;
+        vaultState.redeemRequests.processedCount    += 6;
 
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 4;
 
@@ -1956,8 +1941,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets  -= assetsRedeemed - 8;
 
         vaultState.redeemRequests.pendingShareValue -= assetsRedeemed - 1;
-        vaultState.redeemRequests.length             = 5;
-        vaultState.redeemRequests.processedCount     = 5;
+        vaultState.redeemRequests.length            -= 5;
+        vaultState.redeemRequests.processedCount    += 5;
 
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 4;
 
@@ -2065,8 +2050,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets  -= assetsRedeemed - 8;
 
         vaultState.redeemRequests.pendingShareValue -= assetsRedeemed - 1;
-        vaultState.redeemRequests.length             = 5;
-        vaultState.redeemRequests.processedCount     = 5;
+        vaultState.redeemRequests.length            -= 5;
+        vaultState.redeemRequests.processedCount    += 5;
 
         aliBalances.claimableAssetsOf += 100_000e6 + 400_000e6 - 4;
 
@@ -2157,8 +2142,8 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         vaultState.availableLiquidAssets   = 2;
 
         vaultState.redeemRequests.pendingShareValue -= assetsRedeemed + 10;
-        vaultState.redeemRequests.length             = 1;
-        vaultState.redeemRequests.processedCount     = 9;
+        vaultState.redeemRequests.length            -= 4;
+        vaultState.redeemRequests.processedCount    += 4;
 
         aliBalances.assets            += 200_000e6 + 12;
         aliBalances.claimableAssetsOf += 700_000e6 - 2;

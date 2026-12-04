@@ -293,6 +293,10 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         emit AccountStatusSet(msg.sender, account_, accountStatusOf[account_] = status_);
     }
 
+    /**********************************************************************************************/
+    /*** Operator external functions                                                            ***/
+    /**********************************************************************************************/
+
     function setCapacity(uint256 capacity_) external override onlyRole(OPERATOR_ROLE) {
         require(capacity_ <= type(uint128).max, CapacityTooHigh());
 
@@ -368,8 +372,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /*** Request functions                                                                      ***/
     /**********************************************************************************************/
 
-    function requestRegistration() external {
-        emit RegistrationRequest(msg.sender);
+    function requestRegistration(address account_) external override {
+        emit RegistrationRequest(account_);
     }
 
     function requestDeposit(uint256 assets_, uint16 referral_)
@@ -395,13 +399,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         emit Referral(referral_, requestId_, msg.sender, assets_);
         emit DepositRequest(requestId_, msg.sender, assets_, savingsShares_);
-
-        // If `pendingDepositSavingsShares == savingsShares_` then the only deposit requests that
-        // can exist ahead of `requestId_` are empty/cancelled.
-        if (pendingDepositSavingsShares == savingsShares_) {
-            processedDepositCount = requestId_;
-            _processPendingDeposits(savingsShares_, 1);
-        }
     }
 
     function requestDepositCancellation(uint256 requestId_, uint256 savingsShares_)
@@ -419,12 +416,10 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         address owner_ = depositRequest_.owner;
 
-        // If the owner is registered, only the owner can cancel. Otherwise, only the operator can
-        // cancel.
-        if (accountStatusOf[owner_] == AccountStatus.REGISTERED) {
-            require(msg.sender == owner_, NotRequestOwner());
-        } else {
-            _checkRole(OPERATOR_ROLE);
+        // The operator can always cancel, but an owner can only cancel if they are registered.
+        if (!hasRole(OPERATOR_ROLE, msg.sender)) {
+            require(msg.sender == owner_,                                NotRequestOwner());
+            require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
         }
 
         require(savingsShares_ >= minDepositCancellation, BelowMinDepositCancellation());
@@ -479,21 +474,21 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /*** Claim functions                                                                        ***/
     /**********************************************************************************************/
 
-    function claim(address recipient_) external override returns (uint256 assets_) {
+    function claim(address owner_) external override returns (uint256 assets_) {
         require(accountStatusOf[msg.sender] != AccountStatus.FROZEN, AccountFrozen());
-        require(accountStatusOf[recipient_] != AccountStatus.FROZEN, AccountFrozen());
+        require(accountStatusOf[owner_]     != AccountStatus.FROZEN, AccountFrozen());
 
-        assets_ = claimableAssetsOf[recipient_];
+        assets_ = claimableAssetsOf[owner_];
 
         require(assets_ != 0, NothingToClaim());
 
-        claimableAssetsOf[recipient_] = 0;
+        claimableAssetsOf[owner_] = 0;
 
         totalClaimable -= assets_;
 
-        emit Claim(recipient_, assets_);
+        emit Claim(owner_, assets_);
 
-        SafeERC20.safeTransfer(IERC20OZ(asset), recipient_, assets_);
+        SafeERC20.safeTransfer(IERC20OZ(asset), owner_, assets_);
     }
 
     /**********************************************************************************************/
@@ -1003,7 +998,10 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
         assets_ = IERC4626Like(savings).redeem(savingsShares_, address(this), address(this));
 
-        _incrementClaimableAssets(owner_, assets_);
+        claimableAssetsOf[owner_] += assets_;
+        totalClaimable            += assets_;
+
+        emit ClaimableAssetsIncreased(owner_, assets_);
     }
 
     /**********************************************************************************************/
@@ -1017,11 +1015,11 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         emit Transfer(account_, address(0), shares_);
     }
 
-    function _mint(address recipient_, uint256 shares_) internal {
-        totalSupply           += shares_;
-        balanceOf[recipient_] += shares_;
+    function _mint(address account_, uint256 shares_) internal {
+        totalSupply         += shares_;
+        balanceOf[account_] += shares_;
 
-        emit Transfer(address(0), recipient_, shares_);
+        emit Transfer(address(0), account_, shares_);
     }
 
     function _transfer(address from_, address to_, uint256 amount_) internal {
@@ -1087,17 +1085,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         }
 
         return signer_ == ecrecover(digest_, v_, r_, s_);
-    }
-
-    /**********************************************************************************************/
-    /*** Claimable assets internal helper functions                                             ***/
-    /**********************************************************************************************/
-
-    function _incrementClaimableAssets(address recipient_, uint256 assets_) internal {
-        claimableAssetsOf[recipient_] += assets_;
-        totalClaimable                += assets_;
-
-        emit ClaimableAssetsIncreased(recipient_, assets_);
     }
 
     /**********************************************************************************************/

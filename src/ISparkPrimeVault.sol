@@ -73,19 +73,19 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     event CapacitySet(address indexed caller, uint256 capacity);
 
     /**
-     * @notice Emitted when claimable assets are transferred to their recipient.
-     * @param  recipient The address receiving the assets
-     * @param  assets    The amount of assets transferred [asset units]
+     * @notice Emitted when an owner's claimable assets are transferred to them.
+     * @param  owner  The address receiving the assets
+     * @param  assets The amount of assets transferred [asset units]
      */
-    event Claim(address indexed recipient, uint256 assets);
+    event Claim(address indexed owner, uint256 assets);
 
     /**
      * @notice Emitted when assets that could not be sent to an owner are credited to them as
      *         claimable assets.
-     * @param  recipient The address credited with the claimable assets
-     * @param  increase  The amount of claimable assets credited [asset units]
+     * @param  owner    The address credited with the claimable assets
+     * @param  increase The amount of claimable assets credited [asset units]
      */
-    event ClaimableAssetsIncreased(address indexed recipient, uint256 increase);
+    event ClaimableAssetsIncreased(address indexed owner , uint256 increase);
 
     /**
      * @notice Emitted when a deposit request is filled, fully or partially.
@@ -393,7 +393,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      */
     error NoRequest();
 
-    /// @notice Thrown when the recipient has no claimable assets.
+    /// @notice Thrown when the account has no claimable assets.
     error NothingToClaim();
 
     /// @notice Thrown when the caller is not the owner of the request.
@@ -542,17 +542,21 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function take(uint256 savingsShares_) external;
 
     /**********************************************************************************************/
-    /*** Operator external functions                                                            ***/
+    /*** Warden external functions                                                              ***/
     /**********************************************************************************************/
 
     /**
      * @notice Sets the status of `account_`.
      * @dev    This function can only be called by accounts with `WARDEN_ROLE`.
-     *         Any address can be set to `NONE`, `REGISTERED`, or `FROZEN`.
+     *         Any non-zero address can be set to `NONE`, `REGISTERED`, or `FROZEN`.
      * @param  account_ The address whose status is being updated
      * @param  status_  The new status for `account_`
      */
     function setAccountStatus(address account_, AccountStatus status_) external;
+
+    /**********************************************************************************************/
+    /*** Operator external functions                                                            ***/
+    /**********************************************************************************************/
 
     /**
      * @notice Sets the maximum capacity of the vault.
@@ -656,6 +660,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
 
     /**
+     * @notice Requests to register an account with the vault.
+     * @param  account_ The account to register
+     */
+    function requestRegistration(address account_) external;
+
+    /**
      * @notice Requests a deposit of assets, which are deposited into the savings vault and queued
      *         to be converted into shares for the caller (`owner`).
      * @dev    Can only be called by an account with `REGISTERED` status while the vault is not
@@ -707,16 +717,16 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**********************************************************************************************/
 
     /**
-     * @notice Transfers all claimable assets of `recipient_` to `recipient_`.
-     * @dev    Permissionless for non-`FROZEN` accounts; assets always go to `recipient_`.
-     *         Reverts if either the caller or `recipient_` has `FROZEN` status, if `recipient_`
+     * @notice Transfers all claimable assets of `owner_` to `owner_`.
+     * @dev    Permissionless for non-`FROZEN` accounts; assets always go to `owner_`.
+     *         Reverts if either the caller or `owner_` has `FROZEN` status, if `owner_`
      *         has nothing to claim, or if the asset transfer fails.
      *         Claimable assets cannot be redirected to another address and there is no admin sweep,
-     *         so assets of a recipient that can never receive are only recoverable via an upgrade.
-     * @param  recipient_ The address whose claimable assets are transferred to it
-     * @return assets_    The amount of assets transferred [asset units]
+     *         so assets of an `owner_` that can never receive are only recoverable via an upgrade.
+     * @param  owner_  The address whose claimable assets are transferred to it
+     * @return assets_ The amount of assets transferred [asset units]
      */
-    function claim(address recipient_) external returns (uint256 assets_);
+    function claim(address owner_) external returns (uint256 assets_);
 
     /**********************************************************************************************/
     /*** EIP712 external mutating functions                                                     ***/
@@ -768,8 +778,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function MAX_VSR() external view returns (uint256);
 
     /**
-     * @notice Returns the identifier of the role that can set account statuses, cancel deposits for
-     *         non-registered owners, process the request queues, set VSR, and set capacity.
+     * @notice Returns the identifier of the role that can cancel deposits, process the request
+     *         queues, set VSR, and set capacity.
      */
     function OPERATOR_ROLE() external view returns (bytes32);
 
@@ -1056,7 +1066,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Returns the assets of `account_` that are claimable via `claim()`.
-     * @param  account_ The address of the recipient
+     * @param  account_ The address of the owner
      * @return assets_  The amount of claimable assets [asset units]
      */
     function claimableAssetsOf(address account_) external view returns (uint256 assets_);
