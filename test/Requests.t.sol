@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import { IAccessControl } from "../lib/oz/contracts/access/IAccessControl.sol";
+import { IAccessControl } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/access/IAccessControl.sol";
 
 import { TestBase, ISparkVaultLike } from "./TestBase.t.sol";
 

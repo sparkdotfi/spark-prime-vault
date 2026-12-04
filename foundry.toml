@@ -9,6 +9,7 @@ optimizer_runs = 200
 fs_permissions = [
     { access = "read", path = "test/tables" },
 ]
+auto_detect_remappings = false  # spm: imports are relative; no remappings
 
 [profile.coverage]
 optimizer = false

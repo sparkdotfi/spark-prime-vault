@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import { Initializable } from "../lib/oz/contracts/proxy/utils/Initializable.sol";
+import { Initializable } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/proxy/utils/Initializable.sol";
 
 import { ERC1967Proxy, TestBase, SparkPrimeVault } from "./TestBase.t.sol";
 
