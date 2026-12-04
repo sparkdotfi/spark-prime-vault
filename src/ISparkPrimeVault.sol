@@ -16,14 +16,20 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Represents the status of an account interacting with the vault.
-     * @param  NONE       Default status. Cannot call `request*` functions; non-`FROZEN` so can send
-     *                    or receive vault tokens and claim assets. Processed redemptions and
-     *                    cancellations credit `claimableAssetsOf` instead of transferring directly.
-     * @param  REGISTERED Allowed to call `request*` functions and receive direct payouts when
-     *                    redemptions or cancellations are processed.
-     * @param  FROZEN     Blocked from `request*` functions, sending or receiving vault tokens, and
-     *                    claiming assets. Processed redemptions and cancellations credit
-     *                    `claimableAssetsOf`.
+     * @param  NONE       Default status. Cannot call `requestDeposit`, `requestRedeem`, or
+     *                    `requestDepositCancellation` (as request owner), and cannot have pending
+     *                    deposits filled. Non-`FROZEN`, so can send or receive vault tokens and
+     *                    claim assets. Processed redemptions and cancellations credit
+     *                    `claimableAssetsOf` instead of transferring directly.
+     * @param  REGISTERED Allowed to call `requestDeposit`, `requestRedeem`, and
+     *                    `requestDepositCancellation` (as request owner), have pending deposits
+     *                    filled, and receive direct payouts when redemptions or cancellations are
+     *                    processed.
+     * @param  FROZEN     Blocked from `requestDeposit`, `requestRedeem`,
+     *                    `requestDepositCancellation` (as request owner), having pending deposits
+     *                    filled, sending, receiving, or executing vault token transfers, and
+     *                    claiming or having assets claimed for it. Processed redemptions and
+     *                    cancellations credit `claimableAssetsOf`.
      */
     enum AccountStatus {
         NONE,
@@ -37,8 +43,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Represents a request in one of the vault's queues.
-     * @param  owner     The address that created the request (and receives the proceeds when filled)
-     *                   and, for deposit requests, can cancel it.
+     * @param  owner     The owner of the request (who receives the proceeds when filled) and, for
+     *                   deposit requests, can cancel it while `REGISTERED`.
      * @param  timestamp The timestamp of the request [unix epoch time].
      * @param  shares    The unfilled shares of the request, savings shares for deposit and deposit
      *                   cancellation requests, vault shares for redeem requests.
@@ -151,7 +157,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     );
 
     /**
-     * @notice Emitted every time `drip()` is called at a new `rho`.
+     * @notice Emitted during initialization and every time `drip()` is called at a new `rho`.
      * @param  chi  The new rate accumulator value after the drip operation [ray]
      * @param  diff The difference in total assets due to the rate accumulation [asset units]
      */
@@ -296,7 +302,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     event Take(address indexed caller, uint256 shares);
 
     /**
-     * @notice Emitted when the the vault is impaired.
+     * @notice Emitted when the vault is impaired.
      * @param  caller The address that impaired the total assets
      * @param  chi    The new rate accumulator value after the impairment [ray]
      * @param  assets The impairment amount [asset units]
@@ -520,8 +526,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         is paused. Drips before computing the new `chi` as:
      *         `chi = (totalAssets() - assets_) * RAY / totalSupply`
      *         `assets_` must be nonzero and at most `totalAssets()`. Reverts if `totalSupply` is
-     *         zero. Impairing the full `totalAssets()` sets `chi` to zero, after which every
-     *         conversion reverts.
+     *         zero. Impairing the full `totalAssets()` sets `chi` to zero, after which
+     *         `convertToShares` (and operations that depend on it, such as deposit and redeem
+     *         processing) reverts.
      *         This is a HIGHLY SENSITIVE AND NON-REVERSIBLE ACTION, and a large enough impairment
      *         can brick the vault, requiring a contract upgrade to undo, so it must be taken with
      *         extreme care.
@@ -548,7 +555,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Sets the status of `account_`.
      * @dev    This function can only be called by accounts with `WARDEN_ROLE`.
-     *         Any non-zero address can be set to `NONE`, `REGISTERED`, or `FROZEN`.
+     *         Any address other than the zero address or the vault itself can be set to `NONE`,
+     *         `REGISTERED`, or `FROZEN`.
      * @param  account_ The address whose status is being updated
      * @param  status_  The new status for `account_`
      */
@@ -581,8 +589,11 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Fills pending deposit requests in queue order, minting shares to their owners.
      * @dev    This function can only be called by accounts with `OPERATOR_ROLE` while the vault is
-     *         not paused. Processing is limited by `maxSavingsShares_`, `maxRequests_`, and the
-     *         available capacity. The last processed request may be partially filled.
+     *         not paused. Calls `drip()` before processing. Processing is limited by
+     *         `maxSavingsShares_`, `maxRequests_`, and the available capacity. Fully cancelled
+     *         entries are skipped even when `maxSavingsShares_` or available capacity is zero.
+     *         Reverts with `AccountNotRegistered` if a visited non-cancelled request's owner does
+     *         not have `REGISTERED` status. The last processed request may be partially filled.
      * @param  maxSavingsShares_ The maximum amount of savings shares to process
      *                           [savings share units]
      * @param  maxRequests_      The maximum number of queue entries to visit, counting fully
@@ -661,6 +672,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Requests to register an account with the vault.
+     * @dev    Permissionless (callable regardless of account status or pause state). Only emits
+     *         `RegistrationRequest` and does not modify `accountStatusOf`.
      * @param  account_ The account to register
      */
     function requestRegistration(address account_) external;
@@ -670,9 +683,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         to be converted into shares for the caller (`owner`).
      * @dev    Can only be called by an account with `REGISTERED` status while the vault is not
      *         paused. `assets_` must be at least `minDeposit`. Updates the rate accumulator (via
-     *         `drip()`) before depositing. If no unfilled deposit requests are queued ahead, the
-     *         request is filled immediately, up to the available capacity, in which case the
-     *         returned request may already be fully filled.
+     *         `drip()`) before depositing, then queues the request in the deposit queue to be
+     *         processed later by `processPendingDeposits`.
      * @param  assets_    The amount of assets to deposit [asset units]
      * @param  referral_  The referral ID (16-bit) for tracking
      * @return requestId_ The ID of the deposit request
@@ -685,13 +697,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @notice Cancels `savingsShares_` of a deposit request and queues them to be redeemed for
      *         the request's owner.
      * @dev    Can be called while the vault is paused. Can be called by the request's `owner` if
-     *         they have `REGISTERED` status, or by `OPERATOR_ROLE` if the request's `owner` does
-     *         not have `REGISTERED` status. `savingsShares_` must be at least
-     *         `minDepositCancellation` and at most the unfilled savings shares of the request. If
-     *         all of them are cancelled the deposit request is removed, otherwise it keeps the rest
-     *         and its position in the queue. Does not drip and does not touch the rest of the
-     *         deposit queue: a fully cancelled entry stays in place until
-     *         `processPendingDeposits` or an instant fill skips over it.
+     *         they have `REGISTERED` status, or by `OPERATOR_ROLE` regardless of the `owner`'s
+     *         status. `savingsShares_` must be at least `minDepositCancellation` and at most the
+     *         unfilled savings shares of the request. If all of them are cancelled the deposit
+     *         request is removed, otherwise it keeps the rest and its position in the queue. Does
+     *         not drip and does not touch the rest of the deposit queue: a fully cancelled entry
+     *         stays in place until `processPendingDeposits` skips over it.
      * @param  requestId_     The ID of the deposit request to cancel
      * @param  savingsShares_ The amount of savings shares to cancel [savings share units]
      * @return newRequestId_  The ID of the deposit cancellation request
