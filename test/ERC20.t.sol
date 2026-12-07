@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import { ERC1967Proxy } from "../lib/oz/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import { ERC1967Proxy } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-import { Ethereum } from "../lib/spark-address-registry/src/Ethereum.sol";
+import { Ethereum } from "../lib/github/sparkdotfi/spark-address-registry/98091964e0ef/src/Ethereum.sol";
 
-import { TokenFuzzChecks } from "../lib/token-tests/src/TokenFuzzChecks.sol";
+import { TokenFuzzChecks } from "../lib/github/sparkdotfi/token-tests/6ce4c849fdd6/src/TokenFuzzChecks.sol";
 
 import { ISparkPrimeVault } from "../src/ISparkPrimeVault.sol";
 

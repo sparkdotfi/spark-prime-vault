@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import { ERC1967Utils }    from "../lib/oz/contracts/proxy/ERC1967/ERC1967Utils.sol";
-import { UUPSUpgradeable } from "../lib/oz/contracts/proxy/utils/UUPSUpgradeable.sol";
+import { ERC1967Utils }    from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/proxy/ERC1967/ERC1967Utils.sol";
+import { UUPSUpgradeable } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/proxy/utils/UUPSUpgradeable.sol";
 
-import { SafeERC20, IERC20 as IERC20OZ } from "../lib/oz/contracts/token/ERC20/utils/SafeERC20.sol";
+import { SafeERC20, IERC20 as IERC20OZ } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/token/ERC20/utils/SafeERC20.sol";
 
-import { AccessControlEnumerableUpgradeable }
-    from "../lib/oz-upgradeable/contracts/access/extensions/AccessControlEnumerableUpgradeable.sol";
+import { AccessControlEnumerableUpgradeable } from "../lib/github/openzeppelin/openzeppelin-contracts-upgradeable/14f52c54d3a1/contracts/access/extensions/AccessControlEnumerableUpgradeable.sol";
 
 import { ISparkPrimeVault } from "./ISparkPrimeVault.sol";
 

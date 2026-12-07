@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity ^0.8.34;
 
-import { IERC20 } from "../lib/oz/contracts/token/ERC20/IERC20.sol";
+import { IERC20 } from "../lib/github/openzeppelin/openzeppelin-contracts/cab19933c33c/contracts/token/ERC20/IERC20.sol";
 
 import { ISparkPrimeVault } from "../src/ISparkPrimeVault.sol";
 
