@@ -39,12 +39,6 @@ contract ClaimTests is TestBase {
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
     }
 
-    function test_claim_nothingToClaim() external {
-        vm.expectRevert(ISparkPrimeVault.NothingToClaim.selector);
-        vm.prank(caller);
-        spPrime.claim(user);
-    }
-
     function test_claim_callerFrozen() external {
         _createClaimable();
 
@@ -71,6 +65,12 @@ contract ClaimTests is TestBase {
 
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
 
+        vm.prank(caller);
+        spPrime.claim(user);
+    }
+
+    function test_claim_nothingToClaim() external {
+        vm.expectRevert(ISparkPrimeVault.NothingToClaim.selector);
         vm.prank(caller);
         spPrime.claim(user);
     }

@@ -373,7 +373,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /**********************************************************************************************/
 
     function requestRegistration(address account_) external override {
-        emit RegistrationRequest(account_);
+        emit RegistrationRequest(msg.sender, account_);
     }
 
     function requestDeposit(uint256 assets_, uint16 referral_)
@@ -422,7 +422,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
         }
 
-        require(savingsShares_ >= minDepositCancellation, BelowMinDepositCancellation());
         require(savingsShares_ <= requestSavingsShares_,  SavingsSharesTooHigh());
 
         _depositCancellationRequests.push(Request(owner_, uint64(block.timestamp), savingsShares_));
@@ -435,6 +434,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         if (requestSavingsShares_ == savingsShares_) {
             delete _depositRequests[requestId_];
         } else {
+            require(savingsShares_ >= minDepositCancellation, BelowMinDepositCancellation());
+
             _depositRequests[requestId_].shares = requestSavingsShares_ - savingsShares_;
         }
 

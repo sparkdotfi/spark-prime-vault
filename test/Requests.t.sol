@@ -10,12 +10,13 @@ import { ISparkPrimeVault } from "../src/ISparkPrimeVault.sol";
 contract RequestRegistrationTests is TestBase {
 
     function test_requestRegistration() external {
-        address user = makeAddr("user");
+        address caller = makeAddr("caller");
+        address user   = makeAddr("user");
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.RegistrationRequest(user);
+        emit ISparkPrimeVault.RegistrationRequest(caller, user);
 
-        vm.prank(user);
+        vm.prank(caller);
         spPrime.requestRegistration(user);
     }
 
@@ -341,15 +342,6 @@ contract RequestDepositCancellationTests is RequestsTests {
         spPrime.requestDepositCancellation(depositRequestId, requestShares);
     }
 
-    function test_requestDepositCancellation_belowMinDepositCancellationBoundary() external {
-        vm.expectRevert(ISparkPrimeVault.BelowMinDepositCancellation.selector);
-        vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, MINIMUM_DEPOSIT_CANCELLATION - 1);
-
-        vm.prank(user);
-        spPrime.requestDepositCancellation(depositRequestId, MINIMUM_DEPOSIT_CANCELLATION);
-    }
-
     function test_requestDepositCancellation_savingsSharesTooHighBoundary() external {
         vm.expectRevert(ISparkPrimeVault.SavingsSharesTooHigh.selector);
         vm.prank(user);
@@ -357,6 +349,15 @@ contract RequestDepositCancellationTests is RequestsTests {
 
         vm.prank(user);
         spPrime.requestDepositCancellation(depositRequestId, requestShares);
+    }
+
+    function test_requestDepositCancellation_belowMinDepositCancellationBoundary() external {
+        vm.expectRevert(ISparkPrimeVault.BelowMinDepositCancellation.selector);
+        vm.prank(user);
+        spPrime.requestDepositCancellation(depositRequestId, MINIMUM_DEPOSIT_CANCELLATION - 1);
+
+        vm.prank(user);
+        spPrime.requestDepositCancellation(depositRequestId, MINIMUM_DEPOSIT_CANCELLATION);
     }
 
     // Success tests
@@ -461,6 +462,30 @@ contract RequestDepositCancellationTests is RequestsTests {
         _assertDepositCancellationRequest(cancelRequestId, user, 400_000e6 - 1);
 
         // No funds move until the cancellation is processed.
+
+        _assertAccountBalances(userBalances);
+        _assertAccountBalances(vaultBalances);
+    }
+
+    function test_requestDepositCancellation_totalIsBelowMinDeposit() external {
+        _setMinDepositCancellation(requestShares);
+
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+
+        vm.prank(user);
+        uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
+
+        assertEq(cancelRequestId, 0);
+
+        vaultState.depositRequests.pendingShareValue = 0;
+
+        vaultState.depositCancellationRequests.pendingShareValue += 1_000_000e6 - 1;
+        vaultState.depositCancellationRequests.length            += 1;
+
+        _assertVaultState();
+        _assertEmptyDepositRequest(depositRequestId);
+        _assertDepositCancellationRequest(cancelRequestId, user, 1_000_000e6 - 1);
 
         _assertAccountBalances(userBalances);
         _assertAccountBalances(vaultBalances);

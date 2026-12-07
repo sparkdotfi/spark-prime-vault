@@ -246,6 +246,11 @@ abstract contract TestBase is Test {
         return spPrime.requestRedeem(shares);
     }
 
+    function _setMinDepositCancellation(uint256 minDepositCancellation) internal {
+        vm.prank(admin);
+        spPrime.setMinDepositCancellation(minDepositCancellation);
+    }
+
     function _processPendingDeposits(uint256 maxSavingsShares, uint256 maxRequests) internal {
         vm.prank(operator);
         spPrime.processPendingDeposits(maxSavingsShares, maxRequests);

@@ -289,9 +289,10 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
 
     /**
      * @notice Emitted when a registration is requested.
+     * @param  caller  The address that requested registration
      * @param  account The address that requested registration
      */
-    event RegistrationRequest(address indexed account);
+    event RegistrationRequest(address indexed caller, address indexed account);
 
     /**
      * @notice Emitted when savings shares are withdrawn from the vault by accounts with
