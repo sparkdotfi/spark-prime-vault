@@ -14,9 +14,14 @@ import { SparkPrimeVault } from "../src/SparkPrimeVault.sol";
 contract ERC20Tests is TokenFuzzChecks {
 
     bytes32 internal OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
+    bytes32 internal WARDEN_ROLE   = keccak256("WARDEN_ROLE");
 
     address internal admin    = makeAddr("admin");
+    address internal alice    = makeAddr("alice");
+    address internal bob      = makeAddr("bob");
     address internal operator = makeAddr("operator");
+    address internal spender  = makeAddr("spender");
+    address internal warden   = makeAddr("warden");
 
     SparkPrimeVault internal spPrime;
 
@@ -35,6 +40,7 @@ contract ERC20Tests is TokenFuzzChecks {
 
         vm.startPrank(admin);
         spPrime.grantRole(OPERATOR_ROLE, operator);
+        spPrime.grantRole(WARDEN_ROLE,   warden);
         spPrime.setVSRBounds(1e27, spPrime.MAX_VSR());
         vm.stopPrank();
     }
@@ -96,6 +102,106 @@ contract ERC20Tests is TokenFuzzChecks {
             deadline      : deadline,
             nonce         : nonce
         });
+    }
+
+    function _mintShares(address account, uint256 amount) internal {
+        deal(address(spPrime), account, amount);
+    }
+
+    function _approve(address account, address spender, uint256 amount) internal {
+        vm.prank(account);
+        spPrime.approve(spender, amount);
+    }
+
+    function _setAccountStatus(address account, ISparkPrimeVault.AccountStatus status) internal {
+        vm.prank(warden);
+        spPrime.setAccountStatus(account, status);
+    }
+
+    function test_transfer_fromFrozen() external {
+        _setAccountStatus(alice, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(alice);
+        spPrime.transfer(bob, 100e6);
+    }
+
+    function test_transfer_toFrozen() external {
+        _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(alice);
+        spPrime.transfer(bob, 100e6);
+    }
+
+    function test_transfer_registeredAndNone() external {
+        _mintShares(alice, 1_000e6);
+        _setAccountStatus(alice, ISparkPrimeVault.AccountStatus.REGISTERED);
+
+        assertEq(spPrime.balanceOf(alice), 1_000e6);
+        assertEq(spPrime.balanceOf(bob),   0);
+
+        vm.prank(alice);
+        assertTrue(spPrime.transfer(bob, 400e6));
+
+        assertEq(spPrime.balanceOf(alice), 600e6);
+        assertEq(spPrime.balanceOf(bob),   400e6);
+
+        vm.prank(bob);
+        assertTrue(spPrime.transfer(alice, 100e6));
+
+        assertEq(spPrime.balanceOf(alice), 700e6);
+        assertEq(spPrime.balanceOf(bob),   300e6);
+    }
+
+    function test_transferFrom_callerFrozen() external {
+        _setAccountStatus(spender, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(spender);
+        spPrime.transferFrom(alice, bob, 100e6);
+    }
+
+    function test_transferFrom_fromFrozen() external {
+        _setAccountStatus(alice, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(spender);
+        spPrime.transferFrom(alice, bob, 100e6);
+    }
+
+    function test_transferFrom_toFrozen() external {
+        _setAccountStatus(bob, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectRevert(ISparkPrimeVault.AccountFrozen.selector);
+        vm.prank(spender);
+        spPrime.transferFrom(alice, bob, 100e6);
+    }
+
+    function test_transferFrom_registeredAndNone() external {
+        _mintShares(alice, 1_000e6);
+
+        _approve(alice, spender, 1_000e6);
+        _approve(bob,   spender, 1_000e6);
+
+        _setAccountStatus(spender, ISparkPrimeVault.AccountStatus.REGISTERED);
+
+        assertEq(spPrime.balanceOf(alice), 1_000e6);
+        assertEq(spPrime.balanceOf(bob),   0);
+
+        vm.prank(spender);
+        assertTrue(spPrime.transferFrom(alice, bob, 400e6));
+
+        assertEq(spPrime.balanceOf(alice), 600e6);
+        assertEq(spPrime.balanceOf(bob),   400e6);
+
+        _setAccountStatus(spender, ISparkPrimeVault.AccountStatus.NONE);
+
+        vm.prank(spender);
+        assertTrue(spPrime.transferFrom(bob, alice, 100e6));
+
+        assertEq(spPrime.balanceOf(alice), 700e6);
+        assertEq(spPrime.balanceOf(bob),   300e6);
     }
 
 }

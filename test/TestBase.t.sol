@@ -86,6 +86,7 @@ abstract contract TestBase is Test {
     address internal redeemFeeSetter = makeAddr("redeemFeeSetter");
     address internal taker           = makeAddr("taker");
     address internal unpauser        = makeAddr("unpauser");
+    address internal warden          = makeAddr("warden");
 
     bytes32 internal DEFAULT_ADMIN_ROLE     = 0x00;
     bytes32 internal LOSS_MANAGER_ROLE      = keccak256("LOSS_MANAGER_ROLE");
@@ -94,6 +95,7 @@ abstract contract TestBase is Test {
     bytes32 internal REDEEM_FEE_SETTER_ROLE = keccak256("REDEEM_FEE_SETTER_ROLE");
     bytes32 internal TAKER_ROLE             = keccak256("TAKER_ROLE");
     bytes32 internal UNPAUSER_ROLE          = keccak256("UNPAUSER_ROLE");
+    bytes32 internal WARDEN_ROLE            = keccak256("WARDEN_ROLE");
 
     IERC20Like      internal usdc   = IERC20Like(Ethereum.USDC);
     ISparkVaultLike internal spUSDC = ISparkVaultLike(Ethereum.SPARK_VAULT_V2_SPUSDC);
@@ -131,6 +133,7 @@ abstract contract TestBase is Test {
         spPrime.grantRole(REDEEM_FEE_SETTER_ROLE, redeemFeeSetter);
         spPrime.grantRole(TAKER_ROLE,             taker);
         spPrime.grantRole(UNPAUSER_ROLE,          unpauser);
+        spPrime.grantRole(WARDEN_ROLE,            warden);
 
         spPrime.setVSRBounds(RAY, spPrime.MAX_VSR());
 
@@ -180,6 +183,7 @@ abstract contract TestBase is Test {
         vm.label(address(taker),           "taker");
         vm.label(address(unpauser),        "unpauser");
         vm.label(address(usdc),            "usdc");
+        vm.label(address(warden),          "warden");
     }
 
     function _getBlock() internal pure returns (uint256) {
@@ -200,6 +204,11 @@ abstract contract TestBase is Test {
         spPrime.unpause();
     }
 
+    function _setAccountStatus(address account, ISparkPrimeVault.AccountStatus status) internal {
+        vm.prank(warden);
+        spPrime.setAccountStatus(account, status);
+    }
+
     function _setCapacity(uint256 capacity) internal {
         vm.prank(operator);
         spPrime.setCapacity(capacity);
@@ -215,38 +224,31 @@ abstract contract TestBase is Test {
         spPrime.setRedeemFeeRate(feeRate);
     }
 
-    function _requestDeposit(address account, address recipient, uint256 assets) internal returns (uint256 requestId) {
+    function _requestDeposit(address account, uint256 assets) internal returns (uint256 requestId) {
         deal(address(usdc), account, assets);
 
         vm.startPrank(account);
         usdc.approve(address(spPrime), assets);
-        requestId = spPrime.requestDeposit(assets, recipient, 0);
+        requestId = spPrime.requestDeposit(assets, 0);
         vm.stopPrank();
     }
 
-    function _requestDeposit(address account, uint256 assets) internal returns (uint256 requestId) {
-        return _requestDeposit(account, account, assets);
-    }
-
-    function _requestDepositCancellation(address account, uint256 requestId, address recipient, uint256 savingShares)
+    function _requestDepositCancellation(address account, uint256 requestId, uint256 savingShares)
         internal
         returns (uint256 newRequestId)
     {
         vm.prank(account);
-        return spPrime.requestDepositCancellation(requestId, recipient, savingShares);
-    }
-
-    function _requestDepositCancellation(address account, uint256 requestId, uint256 savingShares) internal returns (uint256 newRequestId) {
-        return _requestDepositCancellation(account, requestId, account, savingShares);
-    }
-
-    function _requestRedeem(address account, address recipient, uint256 shares) internal returns (uint256 requestId) {
-        vm.prank(account);
-        return spPrime.requestRedeem(shares, recipient);
+        return spPrime.requestDepositCancellation(requestId, savingShares);
     }
 
     function _requestRedeem(address account, uint256 shares) internal returns (uint256 requestId) {
-        return _requestRedeem(account, account, shares);
+        vm.prank(account);
+        return spPrime.requestRedeem(shares);
+    }
+
+    function _setMinDepositCancellation(uint256 minDepositCancellation) internal {
+        vm.prank(admin);
+        spPrime.setMinDepositCancellation(minDepositCancellation);
     }
 
     function _processPendingDeposits(uint256 maxSavingsShares, uint256 maxRequests) internal {
@@ -443,13 +445,12 @@ abstract contract TestBase is Test {
     function _assertDepositRequest(
         uint256 requestId,
         address owner,
-        address recipient,
         uint256 savingsShareValue,
         uint256 timestamp
     )
         internal view
     {
-        ( address owner_, address recipient_, uint64 timestamp_, uint256 shares_ ) =
+        ( address owner_, uint64 timestamp_, uint256 shares_ ) =
             spPrime.getPendingDepositRequest(requestId);
 
         assertEq(
@@ -459,12 +460,6 @@ abstract contract TestBase is Test {
         );
 
         assertEq(
-            recipient_,
-            recipient,
-            "depositRequest.recipient"
-        );
-
-        assertEq(
             spUSDC.convertToAssets(shares_),
             savingsShareValue,
             "depositRequest.savingsShareValue"
@@ -480,16 +475,14 @@ abstract contract TestBase is Test {
     function _assertDepositRequest(
         uint256 requestId,
         address owner,
-        address recipient,
         uint256 savingsShareValue
     ) internal view {
-        _assertDepositRequest(requestId, owner, recipient, savingsShareValue, vm.getBlockTimestamp());
+        _assertDepositRequest(requestId, owner, savingsShareValue, vm.getBlockTimestamp());
     }
 
     function _assertDepositRequest(
         ISparkPrimeVault.Request memory request,
         address                         owner,
-        address                         recipient,
         uint256                         savingsShareValue,
         uint256                         timestamp
     )
@@ -502,12 +495,6 @@ abstract contract TestBase is Test {
         );
 
         assertEq(
-            request.recipient,
-            recipient,
-            "depositRequest.recipient"
-        );
-
-        assertEq(
             spUSDC.convertToAssets(request.shares),
             savingsShareValue,
             "depositRequest.savingsShareValue"
@@ -523,38 +510,30 @@ abstract contract TestBase is Test {
     function _assertDepositRequest(
         ISparkPrimeVault.Request memory request,
         address                         owner,
-        address                         recipient,
         uint256                         savingsShareValue
     ) internal view {
-        _assertDepositRequest(request, owner, recipient, savingsShareValue, vm.getBlockTimestamp());
+        _assertDepositRequest(request, owner, savingsShareValue, vm.getBlockTimestamp());
     }
 
     function _assertEmptyDepositRequest(uint256 requestId) internal view {
-        _assertDepositRequest(requestId, address(0), address(0), 0, 0);
+        _assertDepositRequest(requestId, address(0), 0, 0);
     }
 
     function _assertDepositCancellationRequest(
         uint256 requestId,
         address owner,
-        address recipient,
         uint256 savingsShareValue,
         uint256 timestamp
     )
         internal view
     {
-        ( address owner_, address recipient_, uint64 timestamp_, uint256 shares_ ) =
+        ( address owner_, uint64 timestamp_, uint256 shares_ ) =
             spPrime.getPendingDepositCancellationRequest(requestId);
 
         assertEq(
             owner_,
             owner,
             "depositCancellationRequest.owner"
-        );
-
-        assertEq(
-            recipient_,
-            recipient,
-            "depositCancellationRequest.recipient"
         );
 
         assertEq(
@@ -573,20 +552,18 @@ abstract contract TestBase is Test {
     function _assertDepositCancellationRequest(
         uint256 requestId,
         address owner,
-        address recipient,
         uint256 savingsShareValue
     ) internal view {
-        _assertDepositCancellationRequest(requestId, owner, recipient, savingsShareValue, vm.getBlockTimestamp());
+        _assertDepositCancellationRequest(requestId, owner, savingsShareValue, vm.getBlockTimestamp());
     }
 
     function _assertEmptyDepositCancellationRequest(uint256 requestId) internal view {
-        _assertDepositCancellationRequest(requestId, address(0), address(0), 0, 0);
+        _assertDepositCancellationRequest(requestId, address(0), 0, 0);
     }
 
     function _assertDepositCancellationRequest(
         ISparkPrimeVault.Request memory request,
         address                         owner,
-        address                         recipient,
         uint256                         savingsShareValue,
         uint256                         timestamp
     )
@@ -596,12 +573,6 @@ abstract contract TestBase is Test {
             request.owner,
             owner,
             "depositCancellationRequest.owner"
-        );
-
-        assertEq(
-            request.recipient,
-            recipient,
-            "depositCancellationRequest.recipient"
         );
 
         assertEq(
@@ -620,34 +591,26 @@ abstract contract TestBase is Test {
     function _assertDepositCancellationRequest(
         ISparkPrimeVault.Request memory request,
         address                         owner,
-        address                         recipient,
         uint256                         savingsShareValue
     ) internal view {
-        _assertDepositCancellationRequest(request, owner, recipient, savingsShareValue, vm.getBlockTimestamp());
+        _assertDepositCancellationRequest(request, owner, savingsShareValue, vm.getBlockTimestamp());
     }
 
     function _assertRedeemRequest(
         uint256 requestId,
         address owner,
-        address recipient,
         uint256 shareValue,
         uint256 timestamp
     )
         internal view
     {
-        ( address owner_, address recipient_, uint64 timestamp_, uint256 shares_ ) =
+        ( address owner_, uint64 timestamp_, uint256 shares_ ) =
             spPrime.getPendingRedeemRequest(requestId);
 
         assertEq(
             owner_,
             owner,
             "redeemRequest.owner"
-        );
-
-        assertEq(
-            recipient_,
-            recipient,
-            "redeemRequest.recipient"
         );
 
         assertEq(
@@ -666,20 +629,18 @@ abstract contract TestBase is Test {
     function _assertRedeemRequest(
         uint256 requestId,
         address owner,
-        address recipient,
         uint256 shareValue
     ) internal view {
-        _assertRedeemRequest(requestId, owner, recipient, shareValue, vm.getBlockTimestamp());
+        _assertRedeemRequest(requestId, owner, shareValue, vm.getBlockTimestamp());
     }
 
     function _assertEmptyRedeemRequest(uint256 requestId) internal view {
-        _assertRedeemRequest(requestId, address(0), address(0), 0, 0);
+        _assertRedeemRequest(requestId, address(0), 0, 0);
     }
 
     function _assertRedeemRequest(
         ISparkPrimeVault.Request memory request,
         address                         owner,
-        address                         recipient,
         uint256                         shareValue,
         uint256                         timestamp
     )
@@ -689,12 +650,6 @@ abstract contract TestBase is Test {
             request.owner,
             owner,
             "redeemRequest.owner"
-        );
-
-        assertEq(
-            request.recipient,
-            recipient,
-            "redeemRequest.recipient"
         );
 
         assertEq(
@@ -713,10 +668,9 @@ abstract contract TestBase is Test {
     function _assertRedeemRequest(
         ISparkPrimeVault.Request memory request,
         address                         owner,
-        address                         recipient,
         uint256                         shareValue
     ) internal view {
-        _assertRedeemRequest(request, owner, recipient, shareValue, vm.getBlockTimestamp());
+        _assertRedeemRequest(request, owner, shareValue, vm.getBlockTimestamp());
     }
 
     function _assertEmptyRequest(ISparkPrimeVault.Request memory request) internal pure {
@@ -724,12 +678,6 @@ abstract contract TestBase is Test {
             request.owner,
             address(0),
             "request.owner not zero"
-        );
-
-        assertEq(
-            request.recipient,
-            address(0),
-            "request.recipient not zero"
         );
 
         assertEq(

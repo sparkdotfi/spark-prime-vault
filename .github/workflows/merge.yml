@@ -18,7 +18,7 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.5.1
+                  version: v1.7.1
 
             - name: Build contracts
               run: |
@@ -35,7 +35,7 @@ jobs:
             - name: Install Foundry
               uses: foundry-rs/foundry-toolchain@v1
               with:
-                  version: v1.5.1
+                  version: v1.7.1
 
             - name: Run tests
               env:
