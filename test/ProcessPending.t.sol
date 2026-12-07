@@ -1496,7 +1496,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
         _assertAccountBalances(camBalances);
         _assertAccountBalances(vaultBalances);
 
-        for (uint256 i = 0; i < 4; i++) {
+        for (uint256 i = 0; i < 3; i++) {
             vm.expectRevert(ISparkPrimeVault.InvalidRequestId.selector);
             spPrime.getPendingDepositRequest(i);
         }
@@ -2250,6 +2250,7 @@ contract ProcessPendingRedeemsTests is ProcessPendingTests {
             if (i == 3) {
                 ( uint256 shares, uint256 assets, bool isPartial ) = _getMaxRedeemableAmount(400_000e6, maxShares, sharesRedeemed);
 
+                _assumeUniqueAmount(ali, shares);
                 _mockRedeemRevert(shares, ali);
 
                 aliBalances.claimableAssetsOf += assets;

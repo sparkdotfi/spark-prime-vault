@@ -397,6 +397,21 @@ contract RequestDepositCancellationTests is RequestsTests {
         _assertDepositCancellationRequest(cancelRequestId, user, 1_000_000e6 - 1);
     }
 
+    function test_requestDepositCancellation_operatorForFrozenOwner() external {
+        _setAccountStatus(user, ISparkPrimeVault.AccountStatus.FROZEN);
+
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+
+        vm.prank(operator);
+        uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
+
+        assertEq(cancelRequestId, 0);
+
+        _assertEmptyDepositRequest(depositRequestId);
+        _assertDepositCancellationRequest(cancelRequestId, user, 1_000_000e6 - 1);
+    }
+
     function test_requestDepositCancellation_registeredOwner() external {
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
@@ -468,7 +483,7 @@ contract RequestDepositCancellationTests is RequestsTests {
     }
 
     function test_requestDepositCancellation_totalIsBelowMinDeposit() external {
-        _setMinDepositCancellation(requestShares);
+        _setMinDepositCancellation(requestShares + 1);
 
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
@@ -576,6 +591,8 @@ contract RequestRedeemTests is RequestsTests {
     function test_requestRedeem() external {
         uint256 redeemValue = spPrime.convertToAssets(500_000e6);
 
+        assertEq(redeemValue, 525_000e6 - 1);
+
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.RedeemRequest(0, user, 500_000e6, 0);
 
@@ -604,6 +621,9 @@ contract RequestRedeemTests is RequestsTests {
 
         uint256 redeemValue = spPrime.convertToAssets(500_000e6);
         uint256 feeValue    = redeemValue * 50 / 10_000;
+
+        assertEq(redeemValue, 525_000e6 - 1);
+        assertEq(feeValue,    2_625e6 - 1);
 
         vm.expectEmit(address(spPrime));
         emit ISparkPrimeVault.RedeemRequest(0, user, 500_000e6, 2_500e6);

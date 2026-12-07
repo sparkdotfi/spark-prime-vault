@@ -345,7 +345,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     error BelowMinDeposit();
 
     /**
-     * @notice Thrown when the deposit cancellation amount is below the minimum deposit
+     * @notice Thrown when the partial deposit cancellation amount is below the minimum deposit
      *         cancellation.
      */
     error BelowMinDepositCancellation();
@@ -454,7 +454,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @param  admin_                  The address to be granted the admin role
      * @param  minDeposit_             The minimum amount of assets for a deposit request
      *                                 [asset units]
-     * @param  minDepositCancellation_ The minimum amount of savings shares for a deposit
+     * @param  minDepositCancellation_ The minimum amount of savings shares for a partial deposit
      *                                 cancellation request [savings share units]
      * @param  minRedeem_              The minimum amount of shares for a redeem request
      *                                 [share units]
@@ -491,7 +491,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function setMinDeposit(uint256 minDeposit_) external;
 
     /**
-     * @notice Sets the minimum amount of savings shares for a deposit cancellation request.
+     * @notice Sets the minimum amount of savings shares for a partial deposit cancellation request.
      * @dev    This function can only be called by accounts with `DEFAULT_ADMIN_ROLE`.
      *         The minimum must be nonzero.
      * @param  minDepositCancellation_ The new minimum deposit cancellation [savings share units]
@@ -699,11 +699,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *         the request's owner.
      * @dev    Can be called while the vault is paused. Can be called by the request's `owner` if
      *         they have `REGISTERED` status, or by `OPERATOR_ROLE` regardless of the `owner`'s
-     *         status. `savingsShares_` must be at least `minDepositCancellation` and at most the
-     *         unfilled savings shares of the request. If all of them are cancelled the deposit
-     *         request is removed, otherwise it keeps the rest and its position in the queue. Does
-     *         not drip and does not touch the rest of the deposit queue: a fully cancelled entry
-     *         stays in place until `processPendingDeposits` skips over it.
+     *         status. `savingsShares_` must be at least `minDepositCancellation` (for a partial
+     *         cancellation request) and at most the unfilled savings shares of the request. If all
+     *         of them are cancelled the deposit request is removed, otherwise it keeps the rest and
+     *         its position in the queue. Does not drip and does not touch the rest of the deposit
+     *         queue: a fully cancelled entry stays in place until `processPendingDeposits` skips
+     *         over it.
      * @param  requestId_     The ID of the deposit request to cancel
      * @param  savingsShares_ The amount of savings shares to cancel [savings share units]
      * @return newRequestId_  The ID of the deposit cancellation request

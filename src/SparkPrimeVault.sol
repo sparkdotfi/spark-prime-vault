@@ -422,7 +422,7 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
         }
 
-        require(savingsShares_ <= requestSavingsShares_,  SavingsSharesTooHigh());
+        require(savingsShares_ <= requestSavingsShares_, SavingsSharesTooHigh());
 
         _depositCancellationRequests.push(Request(owner_, uint64(block.timestamp), savingsShares_));
 

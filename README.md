@@ -46,7 +46,7 @@ Deposits are two-step: the user's assets go to the savings sleeve immediately, a
 
 ### 3. Deposit Cancellation & Cancellation Queue
 
-- **Request**: `requestDepositCancellation(requestId, savingsShares)` can be called on a still-pending deposit by the request's `owner` if they have `REGISTERED` status, or by `OPERATOR_ROLE` for any pending deposit request regardless of the `owner`'s status. `savingsShares` must be at least `minDepositCancellation` and at most the request's unfilled savings shares; they move to the FIFO `_depositCancellationRequests` queue.
+- **Request**: `requestDepositCancellation(requestId, savingsShares)` can be called on a still-pending deposit by the request's `owner` if they have `REGISTERED` status, or by `OPERATOR_ROLE` for any pending deposit request regardless of the `owner`'s status. `savingsShares` must be at least `minDepositCancellation` (for a partial cancellation request) and at most the request's unfilled savings shares; they move to the FIFO `_depositCancellationRequests` queue.
 - **Partial cancellation**: If all unfilled savings shares are cancelled, the deposit request is removed. Otherwise it keeps the rest and its position in the deposit queue.
 - **Cleanup**: Fully cancelled entries (zero shares) stay in the deposit queue until `processPendingDeposits` skips over them, which happens even when there is no available capacity.
 - **Processing**: `OPERATOR_ROLE` calls `processPendingDepositCancellations(maxSavingsShares, maxRequests)`, which redeems the savings shares for the underlying asset and sends it to the `owner` (if `REGISTERED`, otherwise crediting `claimableAssetsOf[owner]`). Bounded by what the savings vault can redeem (`maxRedeem`). Because the refund is made from the queued savings shares, it includes all savings yield accrued while queued. Partial fills are supported.
@@ -105,16 +105,16 @@ The vault is designed for Spark Vault V2 savings vaults (e.g., `spUSDC`) and rel
 
 ## Configuration
 
-| Parameter                | Setter (role)                                      | Notes                                                                |
-| ------------------------ | -------------------------------------------------- | -------------------------------------------------------------------- |
-| `maxCapacity`            | `setCapacity` (`OPERATOR_ROLE`)                    | Max `totalSupply` used to size deposit fills. At most `uint128` max. |
-| `minDeposit`             | `setMinDeposit` (`DEFAULT_ADMIN_ROLE`)             | Minimum assets per `requestDeposit`. Nonzero.                        |
-| `minDepositCancellation` | `setMinDepositCancellation` (`DEFAULT_ADMIN_ROLE`) | Minimum savings shares per `requestDepositCancellation`. Nonzero.    |
-| `minRedeem`              | `setMinRedeem` (`DEFAULT_ADMIN_ROLE`)              | Minimum shares per `requestRedeem`. Nonzero.                         |
-| `minVSR`/`maxVSR`        | `setVSRBounds` (`DEFAULT_ADMIN_ROLE`)              | `RAY <= minVSR <= maxVSR <= MAX_VSR`.                                |
-| `vsr`                    | `setVSR` (`OPERATOR_ROLE`)                         | Must be within `[minVSR, maxVSR]`; drips before updating.            |
-| `maxRedeemFeeRate`       | `setMaxRedeemFeeRate` (`DEFAULT_ADMIN_ROLE`)       | Wad; capped by the `MAX_REDEEM_FEE` constant (1%).                   |
-| `redeemFeeRate`          | `setRedeemFeeRate` (`REDEEM_FEE_SETTER_ROLE`)      | Wad; must be `<= maxRedeemFeeRate`.                                  |
+| Parameter                | Setter (role)                                      | Notes                                                                     |
+| ------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------- |
+| `maxCapacity`            | `setCapacity` (`OPERATOR_ROLE`)                    | Max `totalSupply` used to size deposit fills. At most `uint128` max.      |
+| `minDeposit`             | `setMinDeposit` (`DEFAULT_ADMIN_ROLE`)             | Minimum assets per `requestDeposit`. Nonzero.                             |
+| `minDepositCancellation` | `setMinDepositCancellation` (`DEFAULT_ADMIN_ROLE`) | Minimum savings shares per partial `requestDepositCancellation`. Nonzero. |
+| `minRedeem`              | `setMinRedeem` (`DEFAULT_ADMIN_ROLE`)              | Minimum shares per `requestRedeem`. Nonzero.                              |
+| `minVSR`/`maxVSR`        | `setVSRBounds` (`DEFAULT_ADMIN_ROLE`)              | `RAY <= minVSR <= maxVSR <= MAX_VSR`.                                     |
+| `vsr`                    | `setVSR` (`OPERATOR_ROLE`)                         | Must be within `[minVSR, maxVSR]`; drips before updating.                 |
+| `maxRedeemFeeRate`       | `setMaxRedeemFeeRate` (`DEFAULT_ADMIN_ROLE`)       | Wad; capped by the `MAX_REDEEM_FEE` constant (1%).                        |
+| `redeemFeeRate`          | `setRedeemFeeRate` (`REDEEM_FEE_SETTER_ROLE`)      | Wad; must be `<= maxRedeemFeeRate`.                                       |
 
 ---
 
