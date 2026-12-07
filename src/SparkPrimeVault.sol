@@ -319,7 +319,56 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         whenNotPaused
     {
         emit ProcessPendingDeposits(msg.sender, maxSavingsShares_, maxRequests_);
-        _processPendingDeposits(maxSavingsShares_, maxRequests_);
+
+        drip();
+
+        // Convert the maximum admissible assets into savings shares denomination
+        uint256 remaining_ = _min(
+            maxSavingsShares_,
+            IERC4626Like(savings).convertToShares(convertToAssets(availableCapacity()))
+        );
+
+        // Process the deposit queue up to the maximum number of requests or until there are no more
+        // remaining savings shares.
+        uint256 i_   = processedDepositCount;
+        uint256 end_ = i_ + _min(_depositRequests.length - i_, maxRequests_);
+
+        for (; i_ < end_; ++i_) {
+            Request storage request_ = _depositRequests[i_];
+
+            uint256 savingsShares_ = request_.shares;
+
+            if (savingsShares_ == 0) continue;  // Cancelled
+
+            address owner_ = request_.owner;
+
+            // Prevent processing/minting for unregistered accounts and force the operator to
+            // request a deposit cancellation instead.
+            require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
+
+            // Allow processing cancelled deposits while `remaining_ == 0`.
+            if (remaining_ == 0) break;
+
+            savingsShares_ = _min(savingsShares_, remaining_);
+
+            // Convert processed savings shares into vault shares.
+            uint256 assets_ = IERC4626Like(savings).convertToAssets(savingsShares_);
+            uint256 shares_ = convertToShares(assets_);
+
+            pendingDepositSavingsShares -= savingsShares_;
+            request_.shares             -= savingsShares_;
+            remaining_                  -= savingsShares_;
+
+            _mint(owner_, shares_);
+
+            emit Deposit(i_, owner_, savingsShares_, assets_, shares_);
+
+            if (request_.shares != 0) break;  // Partial fill, entry stays at the head
+
+            delete _depositRequests[i_];
+        }
+
+        processedDepositCount = i_;
     }
 
     function processPendingDepositCancellations(uint256 maxSavingsShares_, uint256 maxRequests_)
@@ -328,7 +377,37 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         onlyRole(OPERATOR_ROLE)
     {
         emit ProcessPendingDepositCancellations(msg.sender, maxSavingsShares_, maxRequests_);
-        _processPendingDepositCancellations(maxSavingsShares_, maxRequests_);
+
+        drip();
+
+        uint256 remaining_ =
+            _min(maxSavingsShares_, IERC4626Like(savings).maxRedeem(address(this)));
+
+        // Process the cancelled deposit queue up to the maximum number of requests or until there
+        // are no more remaining savings shares.
+        uint256 i_   = processedDepositCancellationCount;
+        uint256 end_ = i_ + _min(_depositCancellationRequests.length - i_, maxRequests_);
+
+        for (; i_ < end_ && remaining_ != 0; ++i_) {
+            Request storage request_ = _depositCancellationRequests[i_];
+
+            uint256 savingsShares_ = _min(request_.shares, remaining_);
+
+            pendingCancelledDepositSavingsShares -= savingsShares_;
+            request_.shares                      -= savingsShares_;
+            remaining_                           -= savingsShares_;
+
+            address owner_  = request_.owner;
+            uint256 assets_ = _redeemSavings(savingsShares_, owner_);
+
+            emit DepositCancellation(i_, owner_, savingsShares_, assets_);
+
+            if (request_.shares != 0) break;  // Partial fill, entry stays at the head
+
+            delete _depositCancellationRequests[i_];
+        }
+
+        processedDepositCancellationCount = i_;
     }
 
     function processPendingRedeems(uint256 maxShares_, uint256 maxRequests_)
@@ -338,7 +417,44 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         whenNotPaused
     {
         emit ProcessPendingRedeems(msg.sender, maxShares_, maxRequests_);
-        _processPendingRedeems(maxShares_, maxRequests_);
+
+        drip();
+
+        uint256 remaining_ = maxShares_;
+
+        uint256 i_   = processedRedeemCount;
+        uint256 end_ = i_ + _min(_redeemRequests.length - i_, maxRequests_);
+
+        for (; i_ < end_ && remaining_ != 0; ++i_) {
+            Request storage request_ = _redeemRequests[i_];
+
+            uint256 fillable_ = _min(remaining_, convertToShares(availableLiquidAssets()));
+
+            if (fillable_ == 0) break;  // Out of liquidity
+
+            uint256 shares_ = _min(request_.shares, fillable_);
+
+            pendingRedeemShares -= shares_;
+            request_.shares     -= shares_;
+            remaining_          -= shares_;
+
+            _burn(address(this), shares_);
+
+            // Redeem savings shares rounded down, so that any rounding error stays with the vault.
+            uint256 savingsShares_ =
+                IERC4626Like(savings).convertToShares(convertToAssets(shares_));
+
+            address owner_  = request_.owner;
+            uint256 assets_ = _redeemSavings(savingsShares_, owner_);
+
+            emit Redeem(i_, owner_, shares_, savingsShares_, assets_);
+
+            if (request_.shares != 0) break;  // Partial fill, entry stays at the head
+
+            delete _redeemRequests[i_];
+        }
+
+        processedRedeemCount = i_;
     }
 
     /**********************************************************************************************/
@@ -854,133 +970,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
     /**********************************************************************************************/
     /*** Queue internal helper functions                                                        ***/
     /**********************************************************************************************/
-
-    function _processPendingDeposits(uint256 maxSavingsShares_, uint256 maxRequests_) internal {
-        drip();
-
-        // Convert the maximum admissible assets into savings shares denomination
-        uint256 remaining_ = _min(
-            maxSavingsShares_,
-            IERC4626Like(savings).convertToShares(convertToAssets(availableCapacity()))
-        );
-
-        // Process the deposit queue up to the maximum number of requests or until there are no more
-        // remaining savings shares.
-        uint256 i_   = processedDepositCount;
-        uint256 end_ = i_ + _min(_depositRequests.length - i_, maxRequests_);
-
-        for (; i_ < end_; ++i_) {
-            Request storage request_ = _depositRequests[i_];
-
-            uint256 savingsShares_ = request_.shares;
-
-            if (savingsShares_ == 0) continue;  // Cancelled
-
-            address owner_ = request_.owner;
-
-            // Prevent processing/minting for unregistered accounts and force the operator to
-            // request a deposit cancellation instead.
-            require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
-
-            // Allow processing cancelled deposits while `remaining_ == 0`.
-            if (remaining_ == 0) break;
-
-            savingsShares_ = _min(savingsShares_, remaining_);
-
-            // Convert processed savings shares into vault shares.
-            uint256 assets_ = IERC4626Like(savings).convertToAssets(savingsShares_);
-            uint256 shares_ = convertToShares(assets_);
-
-            pendingDepositSavingsShares -= savingsShares_;
-            request_.shares             -= savingsShares_;
-            remaining_                  -= savingsShares_;
-
-            _mint(owner_, shares_);
-
-            emit Deposit(i_, owner_, savingsShares_, assets_, shares_);
-
-            if (request_.shares != 0) break;  // Partial fill, entry stays at the head
-
-            delete _depositRequests[i_];
-        }
-
-        processedDepositCount = i_;
-    }
-
-    function _processPendingDepositCancellations(uint256 maxSavingsShares_, uint256 maxRequests_)
-        internal
-    {
-        drip();
-
-        uint256 remaining_ =
-            _min(maxSavingsShares_, IERC4626Like(savings).maxRedeem(address(this)));
-
-        // Process the cancelled deposit queue up to the maximum number of requests or until there
-        // are no more remaining savings shares.
-        uint256 i_   = processedDepositCancellationCount;
-        uint256 end_ = i_ + _min(_depositCancellationRequests.length - i_, maxRequests_);
-
-        for (; i_ < end_ && remaining_ != 0; ++i_) {
-            Request storage request_ = _depositCancellationRequests[i_];
-
-            uint256 savingsShares_ = _min(request_.shares, remaining_);
-
-            pendingCancelledDepositSavingsShares -= savingsShares_;
-            request_.shares                      -= savingsShares_;
-            remaining_                           -= savingsShares_;
-
-            address owner_  = request_.owner;
-            uint256 assets_ = _redeemSavings(savingsShares_, owner_);
-
-            emit DepositCancellation(i_, owner_, savingsShares_, assets_);
-
-            if (request_.shares != 0) break;  // Partial fill, entry stays at the head
-
-            delete _depositCancellationRequests[i_];
-        }
-
-        processedDepositCancellationCount = i_;
-    }
-
-    function _processPendingRedeems(uint256 maxShares_, uint256 maxRequests_) internal {
-        drip();
-
-        uint256 remaining_ = maxShares_;
-
-        uint256 i_   = processedRedeemCount;
-        uint256 end_ = i_ + _min(_redeemRequests.length - i_, maxRequests_);
-
-        for (; i_ < end_ && remaining_ != 0; ++i_) {
-            Request storage request_ = _redeemRequests[i_];
-
-            uint256 fillable_ = _min(remaining_, convertToShares(availableLiquidAssets()));
-
-            if (fillable_ == 0) break;  // Out of liquidity
-
-            uint256 shares_ = _min(request_.shares, fillable_);
-
-            pendingRedeemShares -= shares_;
-            request_.shares     -= shares_;
-            remaining_          -= shares_;
-
-            _burn(address(this), shares_);
-
-            // Redeem savings shares rounded down, so that any rounding error stays with the vault.
-            uint256 savingsShares_ =
-                IERC4626Like(savings).convertToShares(convertToAssets(shares_));
-
-            address owner_  = request_.owner;
-            uint256 assets_ = _redeemSavings(savingsShares_, owner_);
-
-            emit Redeem(i_, owner_, shares_, savingsShares_, assets_);
-
-            if (request_.shares != 0) break;  // Partial fill, entry stays at the head
-
-            delete _redeemRequests[i_];
-        }
-
-        processedRedeemCount = i_;
-    }
 
     function _redeemSavings(uint256 savingsShares_, address owner_)
         internal
