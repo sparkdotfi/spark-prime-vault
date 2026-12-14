@@ -68,8 +68,6 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
 
         _setCapacity(spPrime.convertToShares(targetAssets));
 
-        vaultState.rho                     = vm.getBlockTimestamp();
-        vaultState.chi                     = 1.049999999999999999961070145e27;
         vaultState.availableCapacityValue  = targetAssets - 1;
         vaultState.availableLiquidAssets  += depositedAssets - 5;
 
@@ -210,6 +208,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
 
         uint256 assetsDeposited = 400_000e6 + 500_000e6 + 700_000e6 + 800_000e6 + 200_000e6;  // Only ~200k of the last 1MM deposit
 
+        vaultState.rho                     = vm.getBlockTimestamp();
+        vaultState.chi                     = 1.049999999999999999961070145e27;
         vaultState.totalAssets            += assetsDeposited - 7;
         vaultState.availableCapacityValue -= assetsDeposited - 7;
 
@@ -262,6 +262,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
 
         uint256 assetsDeposited = 400_000e6 + 500_000e6;  // Only first 2 uncancelled deposits
 
+        vaultState.rho                     = vm.getBlockTimestamp();
+        vaultState.chi                     = 1.049999999999999999961070145e27;
         vaultState.totalAssets            += assetsDeposited - 4;
         vaultState.availableCapacityValue -= assetsDeposited - 3;
 
@@ -326,6 +328,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
 
         uint256 assetsDeposited = 400_000e6 + 500_000e6 + 300_000e6;  // Only ~300k of the third uncancelled 700k deposit
 
+        vaultState.rho                     = vm.getBlockTimestamp();
+        vaultState.chi                     = 1.049999999999999999961070145e27;
         vaultState.totalAssets            += assetsDeposited - 4;
         vaultState.availableCapacityValue -= assetsDeposited - 3;
 
@@ -423,6 +427,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
             if (vaultState.depositRequests.length == 0) break;
         }
 
+        vaultState.rho          = vm.getBlockTimestamp();
+        vaultState.chi          = 1.049999999999999999961070145e27;
         vaultState.totalAssets += assetsDeposited;
 
         if (vaultState.availableCapacityValue < assetsDeposited) {
@@ -479,6 +485,8 @@ contract ProcessPendingDepositsTests is ProcessPendingTests {
 
         uint256 assetsDeposited = 400_000e6 + 500_000e6 + 300_000e6;  // Only ~300k of the Request 6 700k deposit
 
+        vaultState.rho                     = vm.getBlockTimestamp();
+        vaultState.chi                     = 1.049999999999999999961070145e27;
         vaultState.totalAssets            += assetsDeposited - 4;
         vaultState.availableCapacityValue -= assetsDeposited - 3;
 
@@ -610,8 +618,6 @@ contract ProcessPendingDepositsCancellationsTests is ProcessPendingTests {
 
         uint256 depositedAssets = 5_500_000e6;
 
-        vaultState.rho                    = vm.getBlockTimestamp();
-        vaultState.chi                    = 1.049999999999999999961070145e27;
         vaultState.availableLiquidAssets += depositedAssets - 5;
 
         vaultState.depositRequests.length += 10;

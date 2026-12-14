@@ -127,6 +127,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Emitted when savings shares of a deposit request are cancelled, fully or partially,
      *         and moved to the deposit cancellation queue.
+     * @param  caller           The address that requested the deposit cancellation
      * @param  depositRequestId The ID of the deposit request
      * @param  cancelRequestId  The ID of the new deposit cancellation request
      * @param  owner            The owner of the deposit request to receive the assets when the
@@ -134,9 +135,10 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @param  sharesCancelled  The amount of savings shares cancelled [savings share units]
      */
     event DepositCancellationRequest(
+        address indexed caller,
         uint256 indexed depositRequestId,
         uint256 indexed cancelRequestId,
-        address indexed owner,
+        address         owner,
         uint256         sharesCancelled
     );
 
@@ -290,7 +292,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /**
      * @notice Emitted when a registration is requested.
      * @param  caller  The address that requested registration
-     * @param  account The address that requested registration
+     * @param  account The address to register
      */
     event RegistrationRequest(address indexed caller, address indexed account);
 
@@ -350,7 +352,10 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      */
     error BelowMinDepositCancellation();
 
-    /// @notice Thrown when the redeem amount is below the minimum redeem.
+    /**
+     * @notice Thrown when the redeem amount is zero or below the minimum redeem for a partial
+     *         balance redemption.
+     */
     error BelowMinRedeem();
 
     /// @notice Thrown when the capacity is set above `type(uint128).max`.
@@ -456,7 +461,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *                                 [asset units]
      * @param  minDepositCancellation_ The minimum amount of savings shares for a partial deposit
      *                                 cancellation request [savings share units]
-     * @param  minRedeem_              The minimum amount of shares for a redeem request
+     * @param  minRedeem_              The minimum amount of shares for a partial redeem request
      *                                 [share units]
      */
     function initialize(
@@ -499,7 +504,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function setMinDepositCancellation(uint256 minDepositCancellation_) external;
 
     /**
-     * @notice Sets the minimum amount of shares for a redeem request.
+     * @notice Sets the minimum amount of shares for a partial redeem request.
      * @dev    This function can only be called by accounts with `DEFAULT_ADMIN_ROLE`.
      *         The minimum must be nonzero.
      * @param  minRedeem_ The new minimum redeem [share units]
@@ -717,7 +722,8 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @notice Requests a redemption of shares, which are transferred to the vault and queued to be
      *         redeemed for assets for the caller (`owner`).
      * @dev    Can only be called by an account with `REGISTERED` status while the vault is not
-     *         paused. `shares_` must be at least `minRedeem`, checked before the fee is deducted.
+     *         paused. `shares_` must be nonzero and either at least `minRedeem` or the caller's
+     *         full share balance, checked before the fee is deducted.
      *         Updates the rate accumulator (via `drip()`) before transferring. The redeem fee is
      *         burned upfront from `shares_`, rounding up, and the remaining shares are queued.
      * @param  shares_    The amount of shares to redeem, including the fee [share units]
@@ -876,12 +882,12 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function minDeposit() external view returns (uint256);
 
     /**
-     * @notice Returns the minimum amount of savings shares for a deposit cancellation request
-     *         [savings share units].
+     * @notice Returns the minimum amount of savings shares for a partial deposit cancellation
+     *         request [savings share units].
      */
     function minDepositCancellation() external view returns (uint256);
 
-    /// @notice Returns the minimum amount of shares for a redeem request [share units].
+    /// @notice Returns the minimum amount of shares for a partial redeem request [share units].
     function minRedeem() external view returns (uint256);
 
     /// @notice Returns the fee rate burned from the shares of redeem requests [wad].
@@ -905,7 +911,10 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /// @notice Returns the total vault shares in the redeem queue [share units].
     function pendingRedeemShares() external view returns (uint256);
 
-    /// @notice Returns the number of fully processed (or cancelled) deposit requests.
+    /**
+     * @notice Returns the index of the deposit queue head. Fully cancelled requests are counted
+     *         only after `processPendingDeposits` skips over them.
+     */
     function processedDepositCount() external view returns (uint256);
 
     /// @notice Returns the number of fully processed deposit cancellation requests.
@@ -921,7 +930,11 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     /*** Request getter functions                                                               ***/
     /**********************************************************************************************/
 
-    /// @notice Gets the number of pending deposit requests that have not yet been processed.
+    /**
+     * @notice Gets the number of deposit queue entries at or after the head. Includes fully
+     *         cancelled entries that `processPendingDeposits` has not yet skipped over; use
+     *         `pendingDepositSavingsShares` to check whether active deposits are waiting.
+     */
     function pendingDepositRequestsLength() external view returns (uint256);
 
     /**

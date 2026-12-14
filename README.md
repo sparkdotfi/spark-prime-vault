@@ -53,7 +53,7 @@ Deposits are two-step: the user's assets go to the savings sleeve immediately, a
 
 ### 4. Redemptions & Redeem Queue
 
-- **Request**: `requestRedeem(shares)` (callable only by `REGISTERED` accounts) transfers `shares` from the caller (`owner`) into the vault and requires `shares >= minRedeem` (checked before the fee).
+- **Request**: `requestRedeem(shares)` (callable only by `REGISTERED` accounts) transfers `shares` from the caller (`owner`) into the vault and requires `shares` to be nonzero and either at least `minRedeem` or the caller's full balance (checked before the fee).
 - **Redeem Fee**: The fee is taken **upfront in shares**: `fee = ceil(shares * redeemFeeRate / WAD)` is burned immediately, and only `shares - fee` is queued. The rate is locked in at request time. Emits `RedeemRequest(requestId, owner, sharesToBurn, feeSharesBurned)`.
 - **Queueing**: Queued shares are escrowed in the vault (counted in `pendingRedeemShares`) and keep earning vault yield until processed.
 - **Processing**: `OPERATOR_ROLE` calls `processPendingRedeems(maxShares, maxRequests)`. Bounded by `availableLiquidAssets()` (the savings vault's `maxWithdraw` for the vault). For each fill, the escrowed shares are burned, their value is converted to savings shares (rounding down, so rounding stays with the vault), and those savings shares are redeemed from the savings vault straight to the `owner` (if `REGISTERED`, otherwise crediting `claimableAssetsOf[owner]`). Partial fills are supported.
@@ -71,20 +71,20 @@ Deposits are two-step: the user's assets go to the savings sleeve immediately, a
 ### 7. Queue Mechanics
 
 - All three queues (deposit, deposit cancellation, redeem) are FIFO and are processed with `maxRequests` bounding the number of entries visited per call, so processing can be batched.
-- Each queue's head is tracked by a processed counter (`processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`); fully filled entries are deleted and the head advances past them.
-- Aggregate pending amounts are tracked in `pendingDepositSavingsShares`, `pendingCancelledDepositSavingsShares`, and `pendingRedeemShares`. `totalClaimable` tracks the sum of `claimableAssetsOf`.
-- Pending requests can be inspected with `pending{Deposit,DepositCancellation,Redeem}RequestsLength()`, `getPending{Deposit,DepositCancellation,Redeem}Request(requestId)` (reverts with `InvalidRequestId` if outside the pending range), `pending*Requests()` (full pending list; the deposit list can include fully cancelled entries with zero shares), or `getPending*Requests(startId, length)`. The ranged getter reverts if `startId` is before the queue head (`StartIdTooSmall`) or greater than the queue length (`StartIdTooLarge`); `length` is clamped to the entries available, so overshooting or a `length` of zero returns a shorter or empty array rather than reverting.
+- Each queue's head is tracked by a processed counter (`processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`); fully filled entries are deleted and the head advances past them (for deposits, `processPendingDeposits` also advances past fully cancelled entries).
+- Aggregate pending amounts are tracked in `pendingDepositSavingsShares` (use this to check whether active deposits are waiting), `pendingCancelledDepositSavingsShares`, and `pendingRedeemShares`. `totalClaimable` tracks the sum of `claimableAssetsOf`.
+- Pending requests can be inspected with `pending{Deposit,DepositCancellation,Redeem}RequestsLength()` (for deposits, includes fully cancelled entries not yet skipped over by `processPendingDeposits`), `getPending{Deposit,DepositCancellation,Redeem}Request(requestId)` (reverts with `InvalidRequestId` if outside the pending range), `pending*Requests()` (full pending list; the deposit list can include fully cancelled entries with zero shares), or `getPending*Requests(startId, length)`. The ranged getter reverts if `startId` is before the queue head (`StartIdTooSmall`) or greater than the queue length (`StartIdTooLarge`); `length` is clamped to the entries available, so overshooting or a `length` of zero returns a shorter or empty array rather than reverting.
 
 ### 8. Pausing
 
 - `PAUSER_ROLE` can `pause`; `UNPAUSER_ROLE` can `unpause`.
 - While paused, `requestDeposit`, `requestRedeem`, `processPendingDeposits`, and `processPendingRedeems` revert.
-- Deposit cancellations stay available so unfrozen depositors can always exit: `requestDepositCancellation` and `processPendingDepositCancellations` work while paused. `claim`, `take`, `drip`, `setAccountStatus`, and ERC-20 transfers/approvals also remain available.
+- Deposit cancellations stay available so `REGISTERED` depositors can always exit (for `NONE` and `FROZEN` owners, only `OPERATOR_ROLE` can request a cancellation): `requestDepositCancellation` and `processPendingDepositCancellations` work while paused. `claim`, `take`, `drip`, `setAccountStatus`, and ERC-20 transfers/approvals also remain available.
 - `impair` can only be called while paused.
 
 ### 9. Account Statuses
 
-Every address has an `AccountStatus` stored in `accountStatusOf` (defaulting to `NONE`), which `WARDEN_ROLE` can update for any address (other than the zero address and the vault itself) via `setAccountStatus(account, status)` (emitting `AccountStatusSet`). Anyone can call `requestRegistration(account)` (including while paused and regardless of account status) to emit `RegistrationRequest(account)` without modifying `accountStatusOf`:
+Every address has an `AccountStatus` stored in `accountStatusOf` (defaulting to `NONE`), which `WARDEN_ROLE` can update for any address (other than the zero address and the vault itself) via `setAccountStatus(account, status)` (emitting `AccountStatusSet`). Anyone can call `requestRegistration(account)` (including while paused and regardless of account status) to emit `RegistrationRequest(caller, account)` without modifying `accountStatusOf`:
 
 - **`NONE`** (default): Cannot call `requestDeposit`, `requestDepositCancellation` (as request owner), or `requestRedeem`, and cannot have pending deposits filled (`processPendingDeposits` reverts if it reaches a non-cancelled deposit belonging to a non-`REGISTERED` owner until `OPERATOR_ROLE` cancels it). Non-`FROZEN`, so it can send/receive `spPrime` tokens and call/receive `claim`. When its pending cancellations or redemptions are processed, assets are redeemed to the vault and credited to `claimableAssetsOf` instead of sent directly.
 - **`REGISTERED`**: Can call `requestDeposit`, `requestRedeem`, and `requestDepositCancellation` (for its own deposit requests), have pending deposits filled, send/receive `spPrime` tokens, call/receive `claim`, and receive direct asset payouts when cancellations or redemptions are processed.
@@ -110,7 +110,7 @@ The vault is designed for Spark Vault V2 savings vaults (e.g., `spUSDC`) and rel
 | `maxCapacity`            | `setCapacity` (`OPERATOR_ROLE`)                    | Max `totalSupply` used to size deposit fills. At most `uint128` max.      |
 | `minDeposit`             | `setMinDeposit` (`DEFAULT_ADMIN_ROLE`)             | Minimum assets per `requestDeposit`. Nonzero.                             |
 | `minDepositCancellation` | `setMinDepositCancellation` (`DEFAULT_ADMIN_ROLE`) | Minimum savings shares per partial `requestDepositCancellation`. Nonzero. |
-| `minRedeem`              | `setMinRedeem` (`DEFAULT_ADMIN_ROLE`)              | Minimum shares per `requestRedeem`. Nonzero.                              |
+| `minRedeem`              | `setMinRedeem` (`DEFAULT_ADMIN_ROLE`)              | Minimum shares per partial `requestRedeem`. Nonzero.                      |
 | `minVSR`/`maxVSR`        | `setVSRBounds` (`DEFAULT_ADMIN_ROLE`)              | `RAY <= minVSR <= maxVSR <= MAX_VSR`.                                     |
 | `vsr`                    | `setVSR` (`OPERATOR_ROLE`)                         | Must be within `[minVSR, maxVSR]`; drips before updating.                 |
 | `maxRedeemFeeRate`       | `setMaxRedeemFeeRate` (`DEFAULT_ADMIN_ROLE`)       | Wad; capped by the `MAX_REDEEM_FEE` constant (1%).                        |

@@ -342,12 +342,12 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
 
             address owner_ = request_.owner;
 
+            // Allow processing cancelled deposits while `remaining_ == 0`.
+            if (remaining_ == 0) break;
+
             // Prevent processing/minting for unregistered accounts and force the operator to
             // request a deposit cancellation instead.
             require(accountStatusOf[owner_] == AccountStatus.REGISTERED, AccountNotRegistered());
-
-            // Allow processing cancelled deposits while `remaining_ == 0`.
-            if (remaining_ == 0) break;
 
             savingsShares_ = _min(savingsShares_, remaining_);
 
@@ -377,8 +377,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         onlyRole(OPERATOR_ROLE)
     {
         emit ProcessPendingDepositCancellations(msg.sender, maxSavingsShares_, maxRequests_);
-
-        drip();
 
         uint256 remaining_ =
             _min(maxSavingsShares_, IERC4626Like(savings).maxRedeem(address(this)));
@@ -501,8 +499,6 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         require(accountStatusOf[msg.sender] == AccountStatus.REGISTERED, AccountNotRegistered());
         require(assets_ >= minDeposit,                                   BelowMinDeposit());
 
-        drip();
-
         SafeERC20.safeTransferFrom(IERC20OZ(asset), msg.sender, address(this), assets_);
 
         uint256 savingsShares_ = IERC4626Like(savings).deposit(assets_, address(this));
@@ -555,7 +551,9 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
             _depositRequests[requestId_].shares = requestSavingsShares_ - savingsShares_;
         }
 
-        emit DepositCancellationRequest(requestId_, newRequestId_, owner_, savingsShares_);
+        emit DepositCancellationRequest(
+            msg.sender, requestId_, newRequestId_, owner_, savingsShares_
+        );
     }
 
     function requestRedeem(uint256 shares_)
@@ -564,8 +562,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         whenNotPaused
         returns (uint256 requestId_)
     {
-        require(accountStatusOf[msg.sender] == AccountStatus.REGISTERED, AccountNotRegistered());
-        require(shares_ >= minRedeem,                                    BelowMinRedeem());
+        require(accountStatusOf[msg.sender] == AccountStatus.REGISTERED,    AccountNotRegistered());
+        require((shares_ >= minRedeem || shares_ == balanceOf[msg.sender]), BelowMinRedeem());
 
         drip();
 

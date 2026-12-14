@@ -218,8 +218,6 @@ contract RequestDepositTests is RequestsTests {
 
         deal(address(usdc), user, 200_000e6);
 
-        vaultState.rho                   = vm.getBlockTimestamp();
-        vaultState.chi                   = 1.049999999999999999961070145e27;
         vaultState.availableLiquidAssets = 3_000e6 - 1;
 
         vaultState.depositRequests.length += 3;
@@ -290,8 +288,6 @@ contract RequestDepositCancellationTests is RequestsTests {
 
         ( , , requestShares ) = spPrime.getPendingDepositRequest(depositRequestId);
 
-        vaultState.rho                    = vm.getBlockTimestamp();
-        vaultState.chi                    = 1.049999999999999999961070145e27;
         vaultState.availableLiquidAssets += 1_000_000e6 - 1;
 
         vaultState.depositRequests.pendingShareValue += 1_000_000e6 - 1;
@@ -371,7 +367,9 @@ contract RequestDepositCancellationTests is RequestsTests {
 
     function test_requestDepositCancellation_operatorForRegisteredOwner() external {
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            operator, depositRequestId, 0, user, requestShares
+        );
 
         vm.prank(operator);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
@@ -386,7 +384,9 @@ contract RequestDepositCancellationTests is RequestsTests {
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.NONE);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            operator, depositRequestId, 0, user, requestShares
+        );
 
         vm.prank(operator);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
@@ -401,7 +401,9 @@ contract RequestDepositCancellationTests is RequestsTests {
         _setAccountStatus(user, ISparkPrimeVault.AccountStatus.FROZEN);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            operator, depositRequestId, 0, user, requestShares
+        );
 
         vm.prank(operator);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
@@ -414,7 +416,9 @@ contract RequestDepositCancellationTests is RequestsTests {
 
     function test_requestDepositCancellation_registeredOwner() external {
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            user, depositRequestId, 0, user, requestShares
+        );
 
         vm.prank(user);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
@@ -427,7 +431,9 @@ contract RequestDepositCancellationTests is RequestsTests {
 
     function test_requestDepositCancellation_full() external {
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            user, depositRequestId, 0, user, requestShares
+        );
 
         vm.prank(user);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
@@ -457,7 +463,9 @@ contract RequestDepositCancellationTests is RequestsTests {
         uint256 cancelShares = spUSDC.convertToShares(400_000e6);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, cancelShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            user, depositRequestId, 0, user, cancelShares
+        );
 
         vm.prank(user);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, cancelShares);
@@ -486,7 +494,9 @@ contract RequestDepositCancellationTests is RequestsTests {
         _setMinDepositCancellation(requestShares + 1);
 
         vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.DepositCancellationRequest(depositRequestId, 0, user, requestShares);
+        emit ISparkPrimeVault.DepositCancellationRequest(
+            user, depositRequestId, 0, user, requestShares
+        );
 
         vm.prank(user);
         uint256 cancelRequestId = spPrime.requestDepositCancellation(depositRequestId, requestShares);
@@ -652,6 +662,39 @@ contract RequestRedeemTests is RequestsTests {
 
         // Assets held are unchanged but assets owed dropped by the burned fee, the difference is Spark's profit
         assertEq(spPrime.availableLiquidAssets() - spPrime.totalAssets(), feeValue + 2);
+    }
+
+    function test_requestRedeem_totalIsBelowMinRedeem() external {
+        uint256 spPrimeShares = spPrime.balanceOf(user);
+
+        _setMinRedeem(spPrimeShares + 1);
+
+        vm.expectRevert(ISparkPrimeVault.BelowMinRedeem.selector);
+        vm.prank(user);
+        spPrime.requestRedeem(spPrimeShares - 1);
+
+        uint256 redeemValue = spPrime.convertToAssets(spPrimeShares);
+
+        vm.expectEmit(address(spPrime));
+        emit ISparkPrimeVault.RedeemRequest(0, user, spPrimeShares, 0);
+
+        vm.prank(user);
+        uint256 requestId = spPrime.requestRedeem(spPrimeShares);
+
+        assertEq(requestId, 0);
+
+        vaultState.redeemRequests.pendingShareValue += redeemValue;
+        vaultState.redeemRequests.length            += 1;
+
+        userBalances.shareValue -= redeemValue;
+
+        vaultBalances.shareValue += redeemValue;
+
+        _assertRedeemRequest(0, user, redeemValue);
+
+        _assertVaultState();
+        _assertAccountBalances(userBalances);
+        _assertAccountBalances(vaultBalances);
     }
 
 }
