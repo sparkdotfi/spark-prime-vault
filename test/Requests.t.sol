@@ -664,37 +664,4 @@ contract RequestRedeemTests is RequestsTests {
         assertEq(spPrime.availableLiquidAssets() - spPrime.totalAssets(), feeValue + 2);
     }
 
-    function test_requestRedeem_totalIsBelowMinRedeem() external {
-        uint256 spPrimeShares = spPrime.balanceOf(user);
-
-        _setMinRedeem(spPrimeShares + 1);
-
-        vm.expectRevert(ISparkPrimeVault.BelowMinRedeem.selector);
-        vm.prank(user);
-        spPrime.requestRedeem(spPrimeShares - 1);
-
-        uint256 redeemValue = spPrime.convertToAssets(spPrimeShares);
-
-        vm.expectEmit(address(spPrime));
-        emit ISparkPrimeVault.RedeemRequest(0, user, spPrimeShares, 0);
-
-        vm.prank(user);
-        uint256 requestId = spPrime.requestRedeem(spPrimeShares);
-
-        assertEq(requestId, 0);
-
-        vaultState.redeemRequests.pendingShareValue += redeemValue;
-        vaultState.redeemRequests.length            += 1;
-
-        userBalances.shareValue -= redeemValue;
-
-        vaultBalances.shareValue += redeemValue;
-
-        _assertRedeemRequest(0, user, redeemValue);
-
-        _assertVaultState();
-        _assertAccountBalances(userBalances);
-        _assertAccountBalances(vaultBalances);
-    }
-
 }

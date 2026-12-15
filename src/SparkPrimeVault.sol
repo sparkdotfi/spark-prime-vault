@@ -562,8 +562,8 @@ contract SparkPrimeVault is AccessControlEnumerableUpgradeable, UUPSUpgradeable,
         whenNotPaused
         returns (uint256 requestId_)
     {
-        require(accountStatusOf[msg.sender] == AccountStatus.REGISTERED,    AccountNotRegistered());
-        require((shares_ >= minRedeem || shares_ == balanceOf[msg.sender]), BelowMinRedeem());
+        require(accountStatusOf[msg.sender] == AccountStatus.REGISTERED, AccountNotRegistered());
+        require(shares_ >= minRedeem,                                    BelowMinRedeem());
 
         drip();
 

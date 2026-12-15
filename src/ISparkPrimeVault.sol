@@ -352,10 +352,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      */
     error BelowMinDepositCancellation();
 
-    /**
-     * @notice Thrown when the redeem amount is zero or below the minimum redeem for a partial
-     *         balance redemption.
-     */
+    /// @notice Thrown when the redeem amount is below the minimum redeem.
     error BelowMinRedeem();
 
     /// @notice Thrown when the capacity is set above `type(uint128).max`.
@@ -461,7 +458,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      *                                 [asset units]
      * @param  minDepositCancellation_ The minimum amount of savings shares for a partial deposit
      *                                 cancellation request [savings share units]
-     * @param  minRedeem_              The minimum amount of shares for a partial redeem request
+     * @param  minRedeem_              The minimum amount of shares for a redeem request
      *                                 [share units]
      */
     function initialize(
@@ -504,7 +501,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
     function setMinDepositCancellation(uint256 minDepositCancellation_) external;
 
     /**
-     * @notice Sets the minimum amount of shares for a partial redeem request.
+     * @notice Sets the minimum amount of shares for a redeem request.
      * @dev    This function can only be called by accounts with `DEFAULT_ADMIN_ROLE`.
      *         The minimum must be nonzero.
      * @param  minRedeem_ The new minimum redeem [share units]
@@ -722,8 +719,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @notice Requests a redemption of shares, which are transferred to the vault and queued to be
      *         redeemed for assets for the caller (`owner`).
      * @dev    Can only be called by an account with `REGISTERED` status while the vault is not
-     *         paused. `shares_` must be nonzero and either at least `minRedeem` or the caller's
-     *         full share balance, checked before the fee is deducted.
+     *         paused. `shares_` must be at least `minRedeem`, checked before the fee is deducted.
      *         Updates the rate accumulator (via `drip()`) before transferring. The redeem fee is
      *         burned upfront from `shares_`, rounding up, and the remaining shares are queued.
      * @param  shares_    The amount of shares to redeem, including the fee [share units]
@@ -887,7 +883,7 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      */
     function minDepositCancellation() external view returns (uint256);
 
-    /// @notice Returns the minimum amount of shares for a partial redeem request [share units].
+    /// @notice Returns the minimum amount of shares for a redeem request [share units].
     function minRedeem() external view returns (uint256);
 
     /// @notice Returns the fee rate burned from the shares of redeem requests [wad].
