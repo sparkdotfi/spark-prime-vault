@@ -29,7 +29,7 @@ The vault token is a standard ERC-20 (with EIP-2612-style `permit`, supporting b
 ### 1. Rate Accumulator (`chi` & `vsr`)
 
 - Yield accrues continuously via the Vault Savings Rate (`vsr`), a per-second compounding factor (ray).
-- `drip()` (public) compounds accumulated interest into the accumulator `chi`. It is also invoked by `setVSR`, `impair`, `requestDeposit`, `requestRedeem`, and all `process*` functions. `requestDepositCancellation` does **not** drip.
+- `drip()` (public) compounds accumulated interest into the accumulator `chi`. It is also invoked by `setVSR`, `impair`, `requestRedeem`, `processPendingDeposits`, and `processPendingRedeems`. `requestDeposit`, `requestDepositCancellation`, and `processPendingDepositCancellations` do **not** drip.
 - Share-to-asset conversion: `assets = shares * nowChi() / RAY`, where `nowChi()` is the up-to-date `chi` without writing state.
 - Initialized with `chi = vsr = minVSR = maxVSR = RAY` (0% yield) until the admin sets bounds and `OPERATOR_ROLE` sets a rate.
 - `vsr` must stay within `[minVSR, maxVSR]`. Bounds are configured by `DEFAULT_ADMIN_ROLE` with `minVSR >= RAY` and `maxVSR <= MAX_VSR` (100% APY).

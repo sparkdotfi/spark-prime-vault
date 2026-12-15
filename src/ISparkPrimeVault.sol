@@ -685,9 +685,9 @@ interface ISparkPrimeVault is IERC20Metadata, IERC20Permit, IAccessControlEnumer
      * @notice Requests a deposit of assets, which are deposited into the savings vault and queued
      *         to be converted into shares for the caller (`owner`).
      * @dev    Can only be called by an account with `REGISTERED` status while the vault is not
-     *         paused. `assets_` must be at least `minDeposit`. Updates the rate accumulator (via
-     *         `drip()`) before depositing, then queues the request in the deposit queue to be
-     *         processed later by `processPendingDeposits`.
+     *         paused. `assets_` must be at least `minDeposit`. Deposits the assets into the savings
+     *         vault and queues the request in the deposit queue to be processed later by
+     *         `processPendingDeposits`.
      * @param  assets_    The amount of assets to deposit [asset units]
      * @param  referral_  The referral ID (16-bit) for tracking
      * @return requestId_ The ID of the deposit request
